@@ -168,7 +168,6 @@
         .donate-main-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232, 223, 49, 0.38); }
         .donate-main-btn i { margin-right: 6px; font-size: 11.5px; }
 
-        /* Карточка станции со скриншота + управление эфиром */
         .station-hero-card {
             background: linear-gradient(160deg, rgba(16, 36, 52, 0.92), rgba(14, 17, 27, 0.95));
             border: 1.5px solid rgba(34, 211, 238, 0.75);
@@ -344,7 +343,6 @@
             box-shadow: 0 0 14px rgba(232, 223, 49, 0.35);
         }
 
-        /* Карточка текущего исполнителя */
         .home-glass-card {
             background: rgba(18, 18, 22, 0.78);
             backdrop-filter: blur(18px);
@@ -450,20 +448,6 @@
             align-items: center;
             gap: 6px;
         }
-        .platform-btn {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 10px;
-            border-radius: 16px;
-            background: rgba(255,255,255,0.08);
-            color: #e2e8f0 !important;
-            text-decoration: none !important;
-            font-size: 11px;
-            font-weight: 600;
-            border: 1px solid rgba(255,255,255,0.12);
-            transition: all 0.2s;
-        }
-        .platform-btn:hover { background: #fff; color: #000 !important; }
         .custom-button {
             padding: 4px 12px;
             border-radius: 16px;
@@ -948,6 +932,10 @@
             z-index: 50;
             white-space: nowrap;
         }
+        .chat-toast-notice.info {
+            background: rgba(232, 223, 49, 0.95);
+            color: #0b0c10;
+        }
         .chat-messages-area {
             flex: 1;
             overflow-y: auto;
@@ -989,6 +977,15 @@
         .chat-msg-actions { display: flex; align-items: center; gap: 5px; }
         .chat-reply-btn { background: transparent; border: none; color: #777; font-size: 11px; cursor: pointer; padding: 2px 5px; }
         .chat-reply-btn:hover { color: #e8df31; }
+        .chat-report-btn {
+            background: transparent;
+            border: none;
+            color: #777;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+        .chat-report-btn:hover { color: #fca5a5; }
         .chat-mod-btn {
             background: rgba(255, 82, 82, 0.14);
             border: 1px solid rgba(255, 82, 82, 0.35);
@@ -1172,14 +1169,19 @@
             max-height: 85vh;
             display: flex;
             flex-direction: column;
+            color: #fff;
         }
         .custom-modal-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; color: #e8df31; display: flex; align-items: center; justify-content: space-between; }
-        .custom-modal-input { width: 100%; background: #262626; border: 1px solid #3a3a3a; border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; }
+        .custom-modal-input { width: 100%; background: #262626; border: 1px solid #3a3a3a; border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; box-sizing: border-box; }
+        .custom-modal-input:focus { border-color: #e8df31; }
+        .custom-modal-error { display: none; color: #ff8a80; font-size: 12px; margin-bottom: 10px; }
+        .custom-modal-desc { font-size: 13px; color: #cbd5e1; line-height: 1.45; margin-bottom: 12px; }
         .vk-my-audios-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #2787F5; color: #fff !important; text-decoration: none !important; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
         .vk-modal-hint { font-size: 11px; color: #888; line-height: 1.4; margin-bottom: 12px; }
         .custom-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
         .btn-modal-cancel { background: #2b2b2b; color: #ccc; border: none; border-radius: 20px; padding: 8px 18px; font-size: 13px; cursor: pointer; }
         .btn-modal-confirm { background: #e8df31; color: #000; font-weight: 700; border: none; border-radius: 20px; padding: 8px 20px; font-size: 13px; cursor: pointer; }
+        .btn-modal-danger { background: #ef4444; color: #fff; font-weight: 700; border: none; border-radius: 20px; padding: 8px 20px; font-size: 13px; cursor: pointer; }
         .ban-list-scroll { overflow-y: auto; max-height: 260px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
         .ban-list-item { display: flex; align-items: center; justify-content: space-between; background: #252525; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
         .btn-unban { background: #4caf50; color: #fff; border: none; border-radius: 14px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -1259,7 +1261,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 9px 16px;
+            padding: 9px 18px;
             border-radius: 24px;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1274,14 +1276,6 @@
             color: #000 !important;
             border-color: #e8df31;
             transform: translateY(-2px);
-        }
-        .contacts-social-pill img.max-pill-icon {
-            width: 16px;
-            height: 16px;
-            object-fit: contain;
-        }
-        .contacts-social-pill:hover img.max-pill-icon {
-            filter: brightness(0);
         }
 
         .contacts-cards-grid {
@@ -1403,7 +1397,7 @@
 <audio id="stream" preload="auto"></audio>
 <input type="file" id="chat-photo-input" accept="image/*" style="display: none;">
 
-<!-- ВКЛАДКИ (БЕЗ ВЕРХНЕГО ПЛЕЕРА) -->
+<!-- ВКЛАДКИ -->
 <div class="tabs">
     <div class="tab active" onclick="sw('live', this)">Главная</div>
     <div class="tab" onclick="sw('playlist', this)">Плейлист</div>
@@ -1427,7 +1421,7 @@
                 </a>
             </div>
 
-            <!-- ОСНОВНАЯ КАРТОЧКА CHILLOUT FM СО СКРИНШОТА + КНОПКА ЗАПУСКА -->
+            <!-- ОСНОВНАЯ КАРТОЧКА CHILLOUT FM + КНОПКА ЗАПУСКА -->
             <div class="station-hero-card">
                 <div class="station-hero-top">
                     <span class="station-tag-badge">РАДИО ТВОЕЙ АТМОСФЕРЫ</span>
@@ -1490,11 +1484,6 @@
                             </div>
 
                             <div class="home-platforms-row">
-                                <div id="artist-links" style="display:none; gap: 6px; flex-wrap: wrap;">
-                                    <a id="btn-sc" href="#" target="_blank" rel="noopener noreferrer" class="platform-btn">SoundCloud</a>
-                                    <a id="btn-sp" href="#" target="_blank" rel="noopener noreferrer" class="platform-btn">Spotify</a>
-                                    <a id="btn-gl" href="#" target="_blank" rel="noopener noreferrer" class="platform-btn">Google</a>
-                                </div>
                                 <a id="live-wiki-link" href="#" target="_blank" rel="noopener noreferrer" class="custom-button" style="display: none;">
                                     <i class="fab fa-wikipedia-w"></i> Подробнее
                                 </a>
@@ -1558,8 +1547,7 @@
             <div class="playlist-header-row">
                 <h3>История эфира</h3>
                 <div class="playlist-header-actions">
-                    <a href="https://myradio24.com/ru/table/8795" target="_blank" rel="noopener noreferrer" class="archive-link">Заказать песню</a>
-                    <a href="https://the-radio.ru/playlist/chilloutfm-r2350" target="_blank" rel="noopener noreferrer" class="archive-link">Архив эфира <i class="fas fa-external-link-alt"></i></a>
+                    <button type="button" class="archive-link" onclick="sw('chat', null)">Обсудить в чате</button>
                 </div>
             </div>
 
@@ -1595,7 +1583,7 @@
                 <button type="button" class="chat-admin-extra" id="chat-banlist-btn" onclick="openBanListModal()" title="Управление бан-листом">
                     <i class="fas fa-user-slash"></i> <span id="chat-ban-count">0</span>
                 </button>
-                <button type="button" class="chat-admin-extra" id="chat-clear-all-btn" onclick="adminClearAllMessages()" title="Очистить всю историю чата">
+                <button type="button" class="chat-admin-extra" id="chat-clear-all-btn" onclick="openClearChatModal()" title="Очистить всю историю чата">
                     <i class="fas fa-trash-alt"></i>
                 </button>
                 <button type="button" class="chat-admin-btn" id="chat-admin-toggle" onclick="toggleAdminMode()" title="Режим модератора">
@@ -1657,19 +1645,88 @@
     </div>
 </div>
 
+<!-- Модальное окно пароля администратора (вместо prompt/alert) -->
+<div class="custom-modal-backdrop" id="admin-pass-modal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-title">
+            <span><i class="fas fa-shield-alt"></i> Вход администратора</span>
+            <i class="fas fa-times" style="cursor:pointer; color:#888;" onclick="closeAdminPassModal()"></i>
+        </div>
+        <div class="custom-modal-desc">Введите пароль для включения режима модерации чата:</div>
+        <input type="password" class="custom-modal-input" id="admin-pass-input" placeholder="Пароль" autocomplete="off">
+        <div class="custom-modal-error" id="admin-pass-error">Неверный пароль</div>
+        <div class="custom-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeAdminPassModal()">Отмена</button>
+            <button type="button" class="btn-modal-confirm" onclick="submitAdminPassword()">Войти</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно смены имени в чате (вместо prompt) -->
+<div class="custom-modal-backdrop" id="nickname-modal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-title">
+            <span><i class="fas fa-user-edit"></i> Имя в чате</span>
+            <i class="fas fa-times" style="cursor:pointer; color:#888;" onclick="closeNicknameModal()"></i>
+        </div>
+        <div class="custom-modal-desc">Укажите имя, которое будет отображаться рядом с вашими сообщениями:</div>
+        <input type="text" class="custom-modal-input" id="nickname-input" maxlength="25" placeholder="Ваше имя">
+        <div class="custom-modal-error" id="nickname-error">Введите имя (до 25 символов)</div>
+        <div class="custom-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeNicknameModal()">Отмена</button>
+            <button type="button" class="btn-modal-confirm" onclick="submitNickname()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно жалобы на сообщение (п. 2.5.2 правил ВК) -->
+<div class="custom-modal-backdrop" id="report-modal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-title">
+            <span><i class="fas fa-flag"></i> Пожаловаться на сообщение</span>
+            <i class="fas fa-times" style="cursor:pointer; color:#888;" onclick="closeReportModal()"></i>
+        </div>
+        <div class="custom-modal-desc" id="report-target-preview">Выберите причину жалобы:</div>
+        <select class="custom-modal-input" id="report-reason-select">
+            <option value="Спам или реклама">Спам или реклама</option>
+            <option value="Оскорбления или агрессия">Оскорбления или агрессия</option>
+            <option value="Неприемлемый контент">Неприемлемый контент</option>
+            <option value="Другое нарушение">Другое нарушение</option>
+        </select>
+        <input type="text" class="custom-modal-input" id="report-comment-input" maxlength="160" placeholder="Комментарий (необязательно)">
+        <div class="custom-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeReportModal()">Отмена</button>
+            <button type="button" class="btn-modal-confirm" id="report-submit-btn" onclick="submitMessageReport()">Отправить жалобу</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения действия модератора (вместо confirm) -->
+<div class="custom-modal-backdrop" id="mod-confirm-modal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-title">
+            <span id="mod-confirm-title"><i class="fas fa-exclamation-triangle"></i> Подтверждение</span>
+            <i class="fas fa-times" style="cursor:pointer; color:#888;" onclick="closeModConfirmModal()"></i>
+        </div>
+        <div class="custom-modal-desc" id="mod-confirm-desc">Подтвердите действие:</div>
+        <div class="custom-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeModConfirmModal()">Отмена</button>
+            <button type="button" class="btn-modal-danger" id="mod-confirm-ok-btn">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
 <!-- Модальное окно для прикрепления трека или плейлиста из музыки ВК пользователя -->
 <div class="custom-modal-backdrop" id="vk-music-modal">
     <div class="custom-modal-box">
         <div class="custom-modal-title">
-            <span><i class="fab fa-vk"></i> Прикрепить из вашей музыки ВК</span>
+            <span><i class="fab fa-vk"></i> Прикрепить из музыки ВК</span>
             <i class="fas fa-times" style="cursor:pointer; color:#888;" onclick="closeVkMusicModal()"></i>
         </div>
-        <a id="vk-open-my-audios" href="https://vk.com/audio" target="_blank" rel="noopener noreferrer" class="vk-my-audios-btn">
-            <i class="fas fa-headphones"></i> Открыть мои аудиозаписи ВК
-        </a>
         <div class="vk-modal-hint">
-            Откройте свои аудиозаписи или плейлист в ВК, скопируйте название трека или ссылку («Поделиться» → «Копировать ссылку») и вставьте ниже:
+            Скопируйте название трека/плейлиста или ссылку из ВК («Поделиться» → «Копировать ссылку») и вставьте ниже:
         </div>
+        <div class="custom-modal-error" id="vk-music-error">Укажите название трека/плейлиста или ссылку из ВК</div>
         <input type="text" class="custom-modal-input" id="vk-track-query" placeholder="Название трека или плейлиста">
         <input type="text" class="custom-modal-input" id="vk-track-link" placeholder="Ссылка на трек / плейлист ВК (vk.com/audio... или playlist/...)">
         <div class="custom-modal-actions">
@@ -1697,10 +1754,10 @@
 
 <!-- Модальное окно для просмотра фото в полный размер -->
 <div class="custom-modal-backdrop" id="photo-view-modal" onclick="this.classList.remove('active')">
-    <img id="photo-view-full" src="" style="max-width: 95%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.9);">
+    <img id="photo-view-full" src="" style="max-width: 95%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.9);" alt="Фото">
 </div>
 
-<!-- 4. КОНТАКТЫ -->
+<!-- 4. КОНТАКТЫ (БЕЗ УВОДА НА СТОРОННИЕ МЕССЕНДЖЕРЫ ПО П. 4.1.8) -->
 <div id="contacts" class="content">
     <section class="contacts-section">
         <div class="contacts-ambient-glow"></div>
@@ -1711,19 +1768,16 @@
                 </div>
                 <h2 class="contacts-title">Наши контакты</h2>
                 <p class="contacts-subtitle">
-                    По вопросам сотрудничества, размещения музыки и обратной связи по эфиру ChilloutFM — напишите нам в соцсетях или на почту.
+                    По вопросам сотрудничества, размещения музыки и обратной связи по эфиру ChilloutFM — напишите нам ВКонтакте или на почту.
                 </p>
 
                 <div class="contacts-socials-grid">
                     <a href="https://vk.com/chillou_fm" target="_blank" rel="noopener noreferrer" class="contacts-social-pill">
-                        <i class="fab fa-vk"></i> ВКонтакте
+                        <i class="fab fa-vk"></i> Сообщество ВКонтакте
                     </a>
-                    <a href="https://max.ru/chillou_fm" target="_blank" rel="noopener noreferrer" class="contacts-social-pill">
-                        <img src="https://imgs.su/upload/820/278324543.png" class="max-pill-icon" alt="MAX"> MAX
-                    </a>
-                    <a href="https://t.me/Chillout_FM" target="_blank" rel="noopener noreferrer" class="contacts-social-pill">
-                        <i class="fab fa-telegram-plane"></i> Telegram
-                    </a>
+                    <button type="button" class="contacts-social-pill" onclick="sw('chat', null)">
+                        <i class="fas fa-comments"></i> Написать в чат эфира
+                    </button>
                 </div>
             </div>
 
@@ -1759,14 +1813,12 @@
                         <div class="contact-icon-badge"><i class="fas fa-map-marker-alt"></i></div>
                         <div class="contact-meta">
                             <div class="contact-card-label">Адрес студии</div>
-                            <a href="https://goo.gl/maps/MffLXrykgBz" target="_blank" rel="noopener noreferrer" class="contact-card-value">
-                                г. Сургут, ул. Лермонтова 6/2
-                            </a>
+                            <span class="contact-card-value">г. Сургут, ул. Лермонтова 6/2</span>
                         </div>
                     </div>
-                    <a href="https://goo.gl/maps/MffLXrykgBz" target="_blank" rel="noopener noreferrer" class="contact-action-chip">
-                        <i class="fas fa-location-arrow"></i> На карте
-                    </a>
+                    <button type="button" class="contact-action-chip" onclick="copyContactValue('г. Сургут, ул. Лермонтова 6/2', this)">
+                        <i class="far fa-copy"></i> Копировать адрес
+                    </button>
                 </div>
             </div>
 
@@ -1790,10 +1842,30 @@ var mainStationTrack = { song: "ChilloutFM", artist: "ChilloutFM", title: "Му�
 var currentLiveTrack = { song: "ChilloutFM", artist: "ChilloutFM", title: "Музыка для души", cover: defImg };
 var pendingAttachment = null;
 var pendingReply = null;
+var pendingReportMsg = null;
+var pendingModAction = null;
 var playlistItemsCache = [];
 var playbackSeq = 0;
 
 var MAIN_STREAM_URL = "https://listen8.myradio24.com/8795";
+
+// Базовый автофильтр пользовательского контента в чате (дополняется модерацией и жалобой)
+var BLOCKED_PATTERNS = [
+    /https?:\/\/(?!vk\.com\/|m\.vk\.com\/|vk\.ru\/)/i,
+    /t\.me\//i,
+    /telegram\.me/i,
+    /порно|xxx|18\+|казино|ставки|наркотик|закладк/i
+];
+
+function checkChatAutoMod(text) {
+    if (!text) return null;
+    for (var i = 0; i < BLOCKED_PATTERNS.length; i++) {
+        if (BLOCKED_PATTERNS[i].test(text)) {
+            return "Сообщение отклонено автофильтром: запрещённые ссылки или недопустимый контент";
+        }
+    }
+    return null;
+}
 
 // --- СУТОЧНАЯ ПРОГРАММА CHILLOUT FM (UTC+5) ---
 var PROGRAM_SLOTS = [
@@ -2052,20 +2124,16 @@ if (savedName && vkUser.name === "Гость") {
     vkUser.name = savedName;
 }
 
-function showChatNotice(msg) {
+function showChatNotice(msg, isInfo) {
     var el = $('#chat-toast');
+    el.toggleClass('info', !!isInfo);
     el.stop(true, true).text(msg).fadeIn(150);
-    setTimeout(function() { el.fadeOut(300); }, 2600);
+    setTimeout(function() { el.fadeOut(300); }, 2800);
 }
 
 function updateChatUserUI() {
     $('#chat-my-name').text(vkUser.name);
     $('#chat-my-avatar').attr('src', vkUser.avatar);
-    if (vkUser.id && vkUser.id !== 0) {
-        $('#vk-open-my-audios').attr('href', 'https://vk.com/audios' + vkUser.id);
-    } else {
-        $('#vk-open-my-audios').attr('href', 'https://vk.com/audio');
-    }
     updateAdminUI();
     applyBanStateUI();
 }
@@ -2105,6 +2173,38 @@ function applyBanStateUI() {
     }
 }
 
+// --- МОДАЛКА ПАРОЛЯ АДМИНИСТРАТОРА ---
+window.openAdminPassModal = function() {
+    $('#admin-pass-input').val('');
+    $('#admin-pass-error').hide();
+    $('#admin-pass-modal').addClass('active');
+    setTimeout(function() { $('#admin-pass-input').focus(); }, 100);
+};
+window.closeAdminPassModal = function() {
+    $('#admin-pass-modal').removeClass('active');
+};
+window.submitAdminPassword = function() {
+    var pass = $('#admin-pass-input').val();
+    if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        localStorage.setItem('chillout_is_admin', '1');
+        closeAdminPassModal();
+        updateAdminUI();
+        applyBanStateUI();
+        lastRenderedHash = "";
+        syncChatState(false, false);
+        showChatNotice("Режим модератора включён", true);
+    } else {
+        $('#admin-pass-error').text("Неверный пароль").show();
+    }
+};
+$('#admin-pass-input').on('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        submitAdminPassword();
+    }
+});
+
 window.toggleAdminMode = function() {
     if (isAdmin) {
         isAdmin = false;
@@ -2113,29 +2213,94 @@ window.toggleAdminMode = function() {
         applyBanStateUI();
         lastRenderedHash = "";
         syncChatState(false, false);
+        showChatNotice("Режим модератора выключен", true);
     } else {
-        var pass = prompt("Введите пароль администратора:");
-        if (pass === ADMIN_PASS) {
-            isAdmin = true;
-            localStorage.setItem('chillout_is_admin', '1');
-            updateAdminUI();
-            applyBanStateUI();
-            lastRenderedHash = "";
-            syncChatState(false, false);
-        } else if (pass !== null) {
-            alert("Неверный пароль");
-        }
+        openAdminPassModal();
     }
 };
 
-$('#chat-user-profile').on('click', function() {
-    var newName = prompt("Введите ваше имя для чата:", vkUser.name);
-    if (newName && newName.trim().length > 0) {
-        vkUser.name = newName.trim().substring(0, 25);
-        localStorage.setItem('chillout_chat_name', vkUser.name);
-        updateChatUserUI();
+// --- МОДАЛКА СМЕНЫ ИМЕНИ ---
+window.closeNicknameModal = function() {
+    $('#nickname-modal').removeClass('active');
+};
+window.submitNickname = function() {
+    var val = ($('#nickname-input').val() || '').trim();
+    if (!val) {
+        $('#nickname-error').show();
+        return;
+    }
+    vkUser.name = val.substring(0, 25);
+    localStorage.setItem('chillout_chat_name', vkUser.name);
+    closeNicknameModal();
+    updateChatUserUI();
+    showChatNotice("Имя обновлено", true);
+};
+$('#nickname-input').on('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        submitNickname();
     }
 });
+$('#chat-user-profile').on('click', function() {
+    $('#nickname-input').val(vkUser.name);
+    $('#nickname-error').hide();
+    $('#nickname-modal').addClass('active');
+    setTimeout(function() { $('#nickname-input').focus(); }, 100);
+});
+
+// --- МОДАЛКА ПОДТВЕРЖДЕНИЯ ДЛЯ МОДЕРАТОРА ---
+function openModConfirm(title, desc, onConfirm) {
+    pendingModAction = onConfirm;
+    $('#mod-confirm-title').html('<i class="fas fa-exclamation-triangle"></i> ' + escapeHtml(title));
+    $('#mod-confirm-desc').text(desc);
+    $('#mod-confirm-modal').addClass('active');
+}
+window.closeModConfirmModal = function() {
+    pendingModAction = null;
+    $('#mod-confirm-modal').removeClass('active');
+};
+$('#mod-confirm-ok-btn').on('click', function() {
+    var fn = pendingModAction;
+    closeModConfirmModal();
+    if (typeof fn === 'function') fn();
+});
+
+// --- МОДАЛКА ЖАЛОБЫ НА СООБЩЕНИЕ ---
+window.openReportModal = function(msgId, author, snippet) {
+    pendingReportMsg = { msgId: msgId, author: author, snippet: snippet };
+    $('#report-target-preview').html('Жалоба на сообщение от <b>' + escapeHtml(author) + '</b>: «' + escapeHtml(snippet || 'Вложение') + '»');
+    $('#report-comment-input').val('');
+    $('#report-modal').addClass('active');
+};
+window.closeReportModal = function() {
+    pendingReportMsg = null;
+    $('#report-modal').removeClass('active');
+};
+window.submitMessageReport = function() {
+    if (!pendingReportMsg) return;
+    var payload = {
+        action: 'report',
+        report: {
+            id: 'rep_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+            msgId: pendingReportMsg.msgId,
+            targetAuthor: pendingReportMsg.author,
+            snippet: pendingReportMsg.snippet,
+            reason: $('#report-reason-select').val(),
+            comment: ($('#report-comment-input').val() || '').trim(),
+            reporterName: vkUser.name,
+            reporterUid: vkUser.id,
+            time: Date.now()
+        }
+    };
+    closeReportModal();
+    fetch(CHAT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    }).catch(function() {}).finally(function() {
+        showChatNotice("Жалоба отправлена модераторам", true);
+    });
+};
 
 window.addEmoji = function(emoji) {
     if (isCurrentUserBanned()) return;
@@ -2317,6 +2482,7 @@ window.openVkMusicModal = function() {
     if (isCurrentUserBanned()) return;
     $('#vk-track-query').val('');
     $('#vk-track-link').val('');
+    $('#vk-music-error').hide();
     $('#vk-music-modal').addClass('active');
     setTimeout(function() { $('#vk-track-query').focus(); }, 100);
 };
@@ -2329,45 +2495,28 @@ window.confirmVkMusicAttach = function() {
     var q = $('#vk-track-query').val().trim();
     var link = $('#vk-track-link').val().trim();
     if (!q && !link) {
-        alert('Укажите название трека/плейлиста или вставьте ссылку из ВК');
+        $('#vk-music-error').show();
         return;
     }
+    $('#vk-music-error').hide();
     var isPlaylist = /playlist|album/i.test(link);
     var defaultTitle = isPlaylist
         ? ('Плейлист из ВК (' + vkUser.name + ')')
-        : ('Трек из аудиозаписей (' + vkUser.name + ')');
+        : ('Трек из музыки ВК (' + vkUser.name + ')');
     var title = q || defaultTitle;
-    var myAudiosFallback = (vkUser.id && vkUser.id !== 0)
-        ? ('https://vk.com/audios' + vkUser.id)
-        : 'https://vk.com/audio';
-    var targetUrl = (link && /^https?:\/\//i.test(link))
+    var targetUrl = (link && /^https?:\/\/(m\.)?vk\.(com|ru)\//i.test(link))
         ? link
-        : (q ? ('https://vk.com/search?c[section]=audio&c[q]=' + encodeURIComponent(q)) : myAudiosFallback);
+        : 'https://vk.com/audio';
 
-    var confirmBtn = $('#vk-attach-confirm-btn');
-    confirmBtn.prop('disabled', true).text('Поиск обложки...');
-
-    if (q && !isPlaylist) {
-        fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&limit=1')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                var coverUrl = (data && data.results && data.results.length > 0)
-                    ? data.results[0].artworkUrl100.replace('100x100', '300x300')
-                    : '';
-                setAttachment({ type: 'vkmusic', title: title, url: targetUrl, cover: coverUrl, isPlaylist: isPlaylist, ownerName: vkUser.name });
-            })
-            .catch(function() {
-                setAttachment({ type: 'vkmusic', title: title, url: targetUrl, cover: '', isPlaylist: isPlaylist, ownerName: vkUser.name });
-            })
-            .finally(function() {
-                confirmBtn.prop('disabled', false).text('Прикрепить');
-                closeVkMusicModal();
-            });
-    } else {
-        setAttachment({ type: 'vkmusic', title: title, url: targetUrl, cover: '', isPlaylist: isPlaylist, ownerName: vkUser.name });
-        confirmBtn.prop('disabled', false).text('Прикрепить');
-        closeVkMusicModal();
-    }
+    setAttachment({
+        type: 'vkmusic',
+        title: title,
+        url: targetUrl,
+        cover: '',
+        isPlaylist: isPlaylist,
+        ownerName: vkUser.name
+    });
+    closeVkMusicModal();
 };
 
 window.triggerPhotoSelect = function() {
@@ -2419,7 +2568,7 @@ function scrollChatBottom() {
 function normalizeStore(raw) {
     var data = (raw && raw.record) ? raw.record : raw;
     if (Array.isArray(data)) {
-        return { messages: data, online: {}, bans: [], support: [], echo: [], bottles: [] };
+        return { messages: data, online: {}, bans: [], support: [], echo: [], bottles: [], reports: [] };
     }
     if (data && typeof data === "object") {
         return {
@@ -2428,7 +2577,8 @@ function normalizeStore(raw) {
             bans: Array.isArray(data.bans) ? data.bans : [],
             support: Array.isArray(data.support) ? data.support : [],
             echo: Array.isArray(data.echo) ? data.echo : [],
-            bottles: Array.isArray(data.bottles) ? data.bottles : []
+            bottles: Array.isArray(data.bottles) ? data.bottles : [],
+            reports: Array.isArray(data.reports) ? data.reports : []
         };
     }
     throw new Error("Invalid store format");
@@ -2512,6 +2662,10 @@ function renderMessages(list, forceScroll) {
         var attHtml = renderAttachmentHtml(m.att);
         var snippetForReply = m.text || (m.att && m.att.song) || (m.att && m.att.title) || (m.att && m.att.type === 'photo' ? 'Фотография' : '');
 
+        var reportBtnHtml = (!isOwn && m.uid !== -1)
+            ? '<button type="button" class="chat-report-btn" data-msgid="' + escapeAttr(msgId) + '" data-author="' + escapeAttr(m.author || 'Слушатель') + '" data-snippet="' + escapeAttr(snippetForReply) + '" title="Пожаловаться"><i class="fas fa-flag"></i></button>'
+            : '';
+
         var adminBtnsHtml = '';
         if (isAdmin && m.uid !== -1) {
             adminBtnsHtml =
@@ -2529,6 +2683,7 @@ function renderMessages(list, forceScroll) {
                         '<div class="chat-msg-meta"><span class="chat-msg-author">' + escapeHtml(m.author || "Слушатель") + '</span><span class="chat-msg-time">' + formatTime(m.time || Date.now()) + '</span></div>' +
                         '<div class="chat-msg-actions">' +
                             '<button type="button" class="chat-reply-btn" data-msgid="' + escapeAttr(msgId) + '" data-author="' + escapeAttr(m.author || 'Слушатель') + '" data-snippet="' + escapeAttr(snippetForReply) + '" title="Ответить"><i class="fas fa-reply"></i></button>' +
+                            reportBtnHtml +
                             adminBtnsHtml +
                         '</div>' +
                     '</div>' +
@@ -2543,6 +2698,9 @@ function renderMessages(list, forceScroll) {
 
 $('#chat-messages').on('click', '.chat-reply-btn', function() {
     setReplyTo($(this).data('msgid'), $(this).data('author'), $(this).data('snippet'));
+});
+$('#chat-messages').on('click', '.chat-report-btn', function() {
+    openReportModal($(this).data('msgid'), $(this).data('author'), $(this).data('snippet'));
 });
 $('#chat-messages').on('click', '.chat-quote-box', function() {
     jumpToQuotedMessage($(this).data('jumpid'));
@@ -2584,28 +2742,36 @@ function syncChatState(forceScroll, sendHeartbeat) {
 }
 
 function banUserFromChat(author, uid, did) {
-    if (!uid && !did) { alert("У этого старого сообщения нет идентификатора пользователя."); return; }
-    if (!confirm('Забанить пользователя «' + author + '» и удалить его сообщения?')) return;
-    if (isSyncing) return;
-    isSyncing = true;
-    fetchLatestStore().then(function(store) {
-        if (!store.bans.some(function(b) { return (uid && b.uid === uid) || (did && b.did === did); })) {
-            store.bans.push({ author: author, uid: uid, did: did, time: Date.now() });
+    if (!uid && !did) {
+        showChatNotice("У этого старого сообщения нет идентификатора пользователя");
+        return;
+    }
+    openModConfirm(
+        "Блокировка пользователя",
+        "Забанить пользователя «" + author + "» и удалить его сообщения?",
+        function() {
+            if (isSyncing) return;
+            isSyncing = true;
+            fetchLatestStore().then(function(store) {
+                if (!store.bans.some(function(b) { return (uid && b.uid === uid) || (did && b.did === did); })) {
+                    store.bans.push({ author: author, uid: uid, did: did, time: Date.now() });
+                }
+                store.messages = store.messages.filter(function(m) {
+                    if (uid && uid !== 0 && m.uid === uid) return false;
+                    if (did && m.did === did) return false;
+                    return true;
+                });
+                store.online = cleanStaleOnline(store.online);
+                return saveStore(store);
+            }).then(function(updated) {
+                currentBanList = updated.bans;
+                updateAdminUI();
+                applyBanStateUI();
+                renderMessages(updated.messages, false);
+                showChatNotice("Пользователь " + author + " заблокирован", true);
+            }).finally(function() { isSyncing = false; });
         }
-        store.messages = store.messages.filter(function(m) {
-            if (uid && uid !== 0 && m.uid === uid) return false;
-            if (did && m.did === did) return false;
-            return true;
-        });
-        store.online = cleanStaleOnline(store.online);
-        return saveStore(store);
-    }).then(function(updated) {
-        currentBanList = updated.bans;
-        updateAdminUI();
-        applyBanStateUI();
-        renderMessages(updated.messages, false);
-        showChatNotice('Пользователь ' + author + ' заблокирован');
-    }).finally(function() { isSyncing = false; });
+    );
 }
 
 window.openBanListModal = function() { if (isAdmin) { renderBanListModal(); $('#banlist-modal').addClass('active'); } };
@@ -2639,6 +2805,7 @@ function unbanUserByIndex(banIdx) {
         currentBanList = updated.bans;
         updateAdminUI();
         renderBanListModal();
+        showChatNotice("Блокировка снята", true);
     }).finally(function() { isSyncing = false; });
 }
 
@@ -2653,20 +2820,31 @@ function deleteSingleMessage(targetId, targetIdx) {
         });
         store.online = cleanStaleOnline(store.online);
         return saveStore(store);
-    }).then(function(updated) { renderMessages(updated.messages, false); }).finally(function() { isSyncing = false; });
+    }).then(function(updated) {
+        renderMessages(updated.messages, false);
+        showChatNotice("Сообщение удалено", true);
+    }).finally(function() { isSyncing = false; });
 }
 
-window.adminClearAllMessages = function() {
-    if (!isAdmin || !confirm("Удалить всю переписку в чате?") || isSyncing) return;
-    isSyncing = true;
-    fetchLatestStore().then(function(store) {
-        store.messages = [{ id: 'sys_' + Date.now(), author: "ChilloutFM", avatar: defImg, text: "Чат очищен администратором.", time: Date.now(), uid: -1 }];
-        store.online = cleanStaleOnline(store.online);
-        return saveStore(store);
-    }).then(function(updated) {
-        renderMessages(updated.messages, true);
-        updateOnlineCounter(updated.online);
-    }).finally(function() { isSyncing = false; });
+window.openClearChatModal = function() {
+    if (!isAdmin) return;
+    openModConfirm(
+        "Очистка чата",
+        "Удалить всю переписку в эфирном чате?",
+        function() {
+            if (isSyncing) return;
+            isSyncing = true;
+            fetchLatestStore().then(function(store) {
+                store.messages = [{ id: 'sys_' + Date.now(), author: "ChilloutFM", avatar: defImg, text: "Чат очищен администратором.", time: Date.now(), uid: -1 }];
+                store.online = cleanStaleOnline(store.online);
+                return saveStore(store);
+            }).then(function(updated) {
+                renderMessages(updated.messages, true);
+                updateOnlineCounter(updated.online);
+                showChatNotice("История чата очищена", true);
+            }).finally(function() { isSyncing = false; });
+        }
+    );
 };
 
 function startAntifloodCooldown() {
@@ -2692,6 +2870,15 @@ $('#chat-form').on('submit', function(e) {
     if (isSyncing || isCurrentUserBanned()) return;
     var inp = $('#chat-input'), sendBtn = $('#chat-send-btn'), text = inp.val().trim();
     if (!text && !pendingAttachment) return;
+
+    if (!isAdmin) {
+        var modReason = checkChatAutoMod(text);
+        if (modReason) {
+            showChatNotice(modReason);
+            return;
+        }
+    }
+
     var now = Date.now();
     if (!isAdmin) {
         var diffSec = Math.ceil((ANTIFLOOD_SECONDS * 1000 - (now - lastMsgSentTime)) / 1000);
@@ -2759,7 +2946,6 @@ function renderFilteredPlaylist() {
     }
     var html = '';
     filtered.forEach(function(item) {
-        var vkSearchUrl = 'https://vk.com/search?c[section]=audio&c[q]=' + encodeURIComponent(item.title ? (item.artist + ' ' + item.title) : item.artist);
         var latestBadge = item.isLatest ? '<span class="playlist-latest-badge">Недавно</span>' : '';
         html += '<div class="playlist-track-row' + (item.isLatest ? ' is-latest' : '') + '">' +
                     '<div class="playlist-track-main">' +
@@ -2771,7 +2957,6 @@ function renderFilteredPlaylist() {
                         '</div>' +
                     '</div>' +
                     '<div class="playlist-track-actions">' +
-                        '<a href="' + vkSearchUrl + '" target="_blank" rel="noopener noreferrer" class="playlist-action-btn"><i class="fab fa-vk"></i> В ВК</a>' +
                         '<button type="button" class="playlist-action-btn" onclick="sendPlaylistTrackToChat(' + item.index + ')"><i class="fas fa-comment-dots"></i> В чат</button>' +
                     '</div>' +
                 '</div>';
@@ -2784,13 +2969,6 @@ $('#playlist-search').on('input', function() { renderFilteredPlaylist(); });
 
 function truncateText(str, len) { return (!str || str.length <= len) ? str : str.substr(0, str.lastIndexOf(" ", len)) + "..."; }
 function getCleanName(name) { return name.split(/\s+(?:feat\.?|ft\.?|x|&|vs\.?|pres\.?)\s+/i)[0].trim(); }
-
-function updateSearchButtons(artist) {
-    var clean = getCleanName(artist);
-    $('#btn-sc').attr('href', 'https://soundcloud.com/search?q=' + encodeURIComponent(clean));
-    $('#btn-sp').attr('href', 'https://open.spotify.com/search/' + encodeURIComponent(clean));
-    $('#btn-gl').attr('href', 'https://www.google.com/search?q=' + encodeURIComponent(artist + ' music'));
-}
 
 function doImageSearch(query, callback) {
     fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(query) + '&media=music&entity=album&limit=1')
@@ -2842,18 +3020,16 @@ function tryWiki(term, callback) {
 function displayBio(text, link) {
     $('#live-artist-bio').html('<p>' + truncateText(text.replace(/<[^>]*>/g, ''), 200) + '</p>').css('opacity', '1');
     if (link) $('#live-wiki-link').attr('href', link).css('display', 'inline-flex');
-    $('#artist-links').hide();
 }
 
 function showDefaultText(artist) {
     $('#live-artist-bio').html('<p>Прямо сейчас в эфире <b>ChilloutFM</b> звучит трек от исполнителя <b>' + escapeHtml(artist) + '</b>.</p>').css('opacity', '1');
     $('#live-wiki-link').hide();
-    $('#artist-links').css('display', 'flex');
 }
 
 function startBioSearch(fullName) {
     $('#live-artist-bio').css('opacity', '0.5').html('<p>Поиск информации...</p>');
-    $('#live-wiki-link, #artist-links').hide();
+    $('#live-wiki-link').hide();
     tryWiki(fullName, function(found) {
         if (!found) {
             var clean = getCleanName(fullName);
@@ -2909,7 +3085,6 @@ var my_init_updateinfo = function(info) {
     }
     if (info.artist && info.artist !== lastArtist) {
         lastArtist = info.artist;
-        updateSearchButtons(info.artist);
         fetchImage(info.artist);
         startBioSearch(info.artist);
     }
