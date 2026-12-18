@@ -1657,7 +1657,7 @@
         <div class="custom-modal-error" id="admin-pass-error">Неверный пароль</div>
         <div class="custom-modal-actions">
             <button type="button" class="btn-modal-cancel" onclick="closeAdminPassModal()">Отмена</button>
-            <button type="button" class="btn-modal-confirm" onclick="submitAdminPassword()">Войти</button>
+            <button type="button" class="btn-modal-confirm" id="admin-pass-submit-btn" onclick="submitAdminPassword()">Войти</button>
         </div>
     </div>
 </div>
@@ -2073,9 +2073,24 @@ function toggleStreamPlayback(forcePlay) {
 }
 
 // --- НАСТРОЙКИ АДМИНИСТРАТОРА И АНТИФЛУДА ---
-var ADMIN_PASS = "chillout2026";
 var ANTIFLOOD_SECONDS = 3;
-var isAdmin = localStorage.getItem('chillout_is_admin') === '1';
+function getStoredAdminKey() {
+    try {
+        return localStorage.getItem('chillout_admin_key') || sessionStorage.getItem('chillout_admin_key') || '';
+    } catch (e) {
+        return '';
+    }
+}
+function getChatAdminHeaders(baseHeaders) {
+    var h = baseHeaders || {};
+    var key = getStoredAdminKey();
+    if (isAdmin && key) h['X-Chat-Admin'] = key;
+    return h;
+}
+var isAdmin = (localStorage.getItem('chillout_is_admin') === '1') && !!getStoredAdminKey();
+if (!isAdmin && localStorage.getItem('chillout_is_admin') === '1') {
+    localStorage.removeItem('chillout_is_admin');
+}
 var lastMsgSentTime = 0;
 var lastMsgTextSent = "";
 var floodTimerInterval = null;
@@ -2184,19 +2199,45 @@ window.closeAdminPassModal = function() {
     $('#admin-pass-modal').removeClass('active');
 };
 window.submitAdminPassword = function() {
-    var pass = $('#admin-pass-input').val();
-    if (pass === ADMIN_PASS) {
-        isAdmin = true;
-        localStorage.setItem('chillout_is_admin', '1');
-        closeAdminPassModal();
-        updateAdminUI();
-        applyBanStateUI();
-        lastRenderedHash = "";
-        syncChatState(false, false);
-        showChatNotice("Режим модератора включён", true);
-    } else {
-        $('#admin-pass-error').text("Неверный пароль").show();
+    var pass = ($('#admin-pass-input').val() || '').trim();
+    if (!pass) {
+        $('#admin-pass-error').text("Введите пароль").show();
+        return;
     }
+    var submitBtn = $('#admin-pass-submit-btn');
+    submitBtn.prop('disabled', true);
+    $('#admin-pass-error').hide();
+
+    fetch(CHAT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_admin', adminKey: pass })
+    })
+    .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+    })
+    .then(function(res) {
+        if (res && res.ok) {
+            isAdmin = true;
+            localStorage.setItem('chillout_is_admin', '1');
+            localStorage.setItem('chillout_admin_key', pass);
+            closeAdminPassModal();
+            updateAdminUI();
+            applyBanStateUI();
+            lastRenderedHash = "";
+            syncChatState(false, false);
+            showChatNotice("Режим модератора включён", true);
+        } else {
+            $('#admin-pass-error').text("Неверный пароль").show();
+        }
+    })
+    .catch(function(err) {
+        $('#admin-pass-error').text("Ошибка соединения с сервером чата" + (err && err.message ? " (" + err.message + ")" : "")).show();
+    })
+    .finally(function() {
+        submitBtn.prop('disabled', false);
+    });
 };
 $('#admin-pass-input').on('keydown', function(e) {
     if (e.key === 'Enter') {
@@ -2209,6 +2250,8 @@ window.toggleAdminMode = function() {
     if (isAdmin) {
         isAdmin = false;
         localStorage.removeItem('chillout_is_admin');
+        localStorage.removeItem('chillout_admin_key');
+        sessionStorage.removeItem('chillout_admin_key');
         updateAdminUI();
         applyBanStateUI();
         lastRenderedHash = "";
@@ -2297,8 +2340,11 @@ window.submitMessageReport = function() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-    }).catch(function() {}).finally(function() {
+    }).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
         showChatNotice("Жалоба отправлена модераторам", true);
+    }).catch(function(err) {
+        showChatNotice("Не удалось отправить жалобу: " + (err && err.message ? err.message : "ошибка сети"));
     });
 };
 
@@ -2352,15 +2398,21 @@ function setAttachment(att) {
     var box = $('#chat-attach-preview');
     var content = $('#chat-attach-preview-content');
     if (att.type === 'live') {
-        content.html('<img class="chat-preview-thumb" src="' + escapeAttr(att.cover) + '"><div><b style="color:#e8df31;">Трек из эфира:</b> ' + escapeHtml(att.song) + '</div>');
+        content.html('<img class="chat-preview-thumb" src="' + escapeAttr(safeImageSrc(att.cover, defImg)) + '"><div><b style="color:#e8df31;">Трек из эфира:</b> ' + escapeHtml(att.song) + '</div>');
     } else if (att.type === 'vkmusic') {
-        var thumbHtml = att.cover
-            ? '<img class="chat-preview-thumb" src="' + escapeAttr(att.cover) + '">'
+        var safeThumb = att.cover ? escapeAttr(safeImageSrc(att.cover, defImg)) : '';
+        var thumbHtml = safeThumb
+            ? '<img class="chat-preview-thumb" src="' + safeThumb + '">'
             : '<i class="fab fa-vk" style="font-size:20px; color:#e8df31;"></i>';
         var label = att.isPlaylist ? 'Плейлист ВК:' : 'Музыка ВК:';
         content.html(thumbHtml + '<div><b style="color:#e8df31;">' + label + '</b> ' + escapeHtml(att.title) + '</div>');
     } else if (att.type === 'photo') {
-        content.html('<img class="chat-preview-thumb" src="' + escapeAttr(att.dataUrl) + '"><div><b style="color:#e8df31;">Фотография</b> готова к отправке</div>');
+        var safePreview = safeDataImageUrl(att.dataUrl);
+        if (!safePreview) {
+            showChatNotice("Неподдерживаемый формат изображения");
+            return false;
+        }
+        content.html('<img class="chat-preview-thumb" src="' + escapeAttr(safePreview) + '"><div><b style="color:#e8df31;">Фотография</b> готова к отправке</div>');
     }
     box.addClass('active');
     $('#chat-input').focus();
@@ -2556,6 +2608,19 @@ function escapeHtml(text) { return $('<div>').text(text).html(); }
 function escapeAttr(text) {
     return String(text || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+function safeHttpUrl(url, fallback) {
+    var u = String(url || '').trim();
+    return /^https?:\/\//i.test(u) ? u : (fallback || 'https://vk.com/audio');
+}
+function safeImageSrc(src, fallback) {
+    var s = String(src || '').trim();
+    if (/^(https?:\/\/|\/)/i.test(s)) return s;
+    return fallback || defImg;
+}
+function safeDataImageUrl(dataUrl) {
+    var d = String(dataUrl || '').trim();
+    return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(d) ? d : '';
+}
 function formatTime(ts) {
     var d = new Date(ts);
     return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
@@ -2585,16 +2650,23 @@ function normalizeStore(raw) {
 }
 
 function fetchLatestStore() {
-    return fetch(CHAT_API_URL + '?t=' + Date.now(), { method: 'GET', cache: 'no-store' })
+    return fetch(CHAT_API_URL + '?t=' + Date.now(), {
+        method: 'GET',
+        headers: getChatAdminHeaders({}),
+        cache: 'no-store'
+    })
         .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function(raw) { return normalizeStore(raw); });
 }
 
 function saveStore(store) {
+    var payload = Object.assign({}, store);
+    var key = getStoredAdminKey();
+    if (isAdmin && key) payload.adminKey = key;
     return fetch(CHAT_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(store)
+        headers: getChatAdminHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
     }).then(function(r) { if (!r.ok) throw new Error('Save HTTP ' + r.status); return store; });
 }
 
@@ -2609,8 +2681,9 @@ function updateOnlineCounter(onlineMap) {
 function renderAttachmentHtml(att) {
     if (!att || !att.type) return '';
     if (att.type === 'live') {
+        var liveCover = escapeAttr(safeImageSrc(att.cover, defImg));
         return '<div class="chat-att-track">' +
-                    '<img class="chat-att-cover" src="' + escapeHtml(att.cover || defImg) + '" onerror="this.src=\'' + defImg + '\'">' +
+                    '<img class="chat-att-cover" src="' + liveCover + '" onerror="this.onerror=null;this.src=\'' + defImg + '\'" alt="Обложка">' +
                     '<div class="chat-att-info">' +
                         '<span class="chat-att-badge"><i class="fas fa-broadcast-tower"></i> Эфир / Плейлист</span>' +
                         '<div class="chat-att-title">' + escapeHtml(att.song || '') + '</div>' +
@@ -2620,10 +2693,12 @@ function renderAttachmentHtml(att) {
     if (att.type === 'vkmusic') {
         var badgeText = att.isPlaylist ? 'Плейлист из ВК' : 'Из плейлиста ВК';
         var subText = att.isPlaylist ? 'Открыть плейлист в ВК →' : 'Слушать в ВК →';
-        var mediaLeftHtml = att.cover
-            ? '<img class="chat-att-cover" src="' + escapeHtml(att.cover) + '" onerror="this.src=\'' + defImg + '\'">'
+        var safeCover = att.cover ? escapeAttr(safeImageSrc(att.cover, defImg)) : '';
+        var mediaLeftHtml = safeCover
+            ? '<img class="chat-att-cover" src="' + safeCover + '" onerror="this.onerror=null;this.src=\'' + defImg + '\'" alt="Обложка">'
             : '<div class="chat-att-icon-box"><i class="fab fa-vk"></i></div>';
-        return '<a href="' + escapeHtml(att.url || 'https://vk.com/audio') + '" target="_blank" rel="noopener noreferrer" class="chat-att-track">' +
+        var safeUrl = escapeAttr(safeHttpUrl(att.url, 'https://vk.com/audio'));
+        return '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="chat-att-track">' +
                     mediaLeftHtml +
                     '<div class="chat-att-info">' +
                         '<span class="chat-att-badge"><i class="fab fa-vk"></i> ' + badgeText + '</span>' +
@@ -2633,7 +2708,8 @@ function renderAttachmentHtml(att) {
                '</a>';
     }
     if (att.type === 'photo' && att.dataUrl) {
-        return '<img class="chat-att-photo" src="' + att.dataUrl + '" onclick="openPhotoModal(this.src)" alt="Фото">';
+        var safeImg = safeDataImageUrl(att.dataUrl);
+        return safeImg ? '<img class="chat-att-photo" src="' + escapeAttr(safeImg) + '" onclick="openPhotoModal(this.src)" alt="Фото">' : '';
     }
     return '';
 }
@@ -2677,7 +2753,7 @@ function renderMessages(list, forceScroll) {
 
         area.append(
             '<div class="chat-msg ' + (isOwn ? 'own' : '') + '" id="msg_' + escapeAttr(msgId) + '">' +
-                '<img class="chat-msg-avatar" src="' + (m.avatar || defImg) + '" onerror="this.src=\'' + defImg + '\'">' +
+                '<img class="chat-msg-avatar" src="' + escapeAttr(safeImageSrc(m.avatar, defImg)) + '" onerror="this.onerror=null;this.src=\'' + defImg + '\'" alt="Avatar">' +
                 '<div class="chat-msg-bubble">' +
                     '<div class="chat-msg-header">' +
                         '<div class="chat-msg-meta"><span class="chat-msg-author">' + escapeHtml(m.author || "Слушатель") + '</span><span class="chat-msg-time">' + formatTime(m.time || Date.now()) + '</span></div>' +
@@ -2693,6 +2769,9 @@ function renderMessages(list, forceScroll) {
         );
     });
 
+    if (list.length === 0) {
+        area.html('<p style="text-align:center; color:#777; margin-top: 20px;">Сообщений пока нет. Напишите первым!</p>');
+    }
     if (forceScroll || wasAtBottom) scrollChatBottom();
 }
 
@@ -2738,7 +2817,16 @@ function syncChatState(forceScroll, sendHeartbeat) {
             updateOnlineCounter(store.online);
             renderMessages(store.messages, forceScroll);
         }
-    }).catch(function() {}).finally(function() { isSyncing = false; });
+    }).catch(function(err) {
+        console.warn('Chat load error:', err);
+        if (!lastRenderedHash) {
+            $('#chat-messages').html(
+                '<p style="text-align:center; color:#fca5a5; margin-top:20px; font-size:13px;">Не удалось загрузить чат: ' +
+                escapeHtml(err && err.message ? err.message : 'ошибка сети или CORS') +
+                '</p>'
+            );
+        }
+    }).finally(function() { isSyncing = false; });
 }
 
 function banUserFromChat(author, uid, did) {
@@ -2769,6 +2857,8 @@ function banUserFromChat(author, uid, did) {
                 applyBanStateUI();
                 renderMessages(updated.messages, false);
                 showChatNotice("Пользователь " + author + " заблокирован", true);
+            }).catch(function(err) {
+                showChatNotice("Ошибка блокировки: " + (err && err.message ? err.message : "ошибка сети"));
             }).finally(function() { isSyncing = false; });
         }
     );
@@ -2806,6 +2896,8 @@ function unbanUserByIndex(banIdx) {
         updateAdminUI();
         renderBanListModal();
         showChatNotice("Блокировка снята", true);
+    }).catch(function(err) {
+        showChatNotice("Ошибка разблокировки: " + (err && err.message ? err.message : "ошибка сети"));
     }).finally(function() { isSyncing = false; });
 }
 
@@ -2823,6 +2915,8 @@ function deleteSingleMessage(targetId, targetIdx) {
     }).then(function(updated) {
         renderMessages(updated.messages, false);
         showChatNotice("Сообщение удалено", true);
+    }).catch(function(err) {
+        showChatNotice("Ошибка удаления: " + (err && err.message ? err.message : "ошибка сети"));
     }).finally(function() { isSyncing = false; });
 }
 
@@ -2842,6 +2936,8 @@ window.openClearChatModal = function() {
                 renderMessages(updated.messages, true);
                 updateOnlineCounter(updated.online);
                 showChatNotice("История чата очищена", true);
+            }).catch(function(err) {
+                showChatNotice("Ошибка очистки: " + (err && err.message ? err.message : "ошибка сети"));
             }).finally(function() { isSyncing = false; });
         }
     );
@@ -2915,6 +3011,7 @@ $('#chat-form').on('submit', function(e) {
         startAntifloodCooldown();
     }).catch(function(err) {
         if (err && err.message === "USER_BANNED") showChatNotice("Вы заблокированы в чате");
+        else showChatNotice("Ошибка отправки: " + (err && err.message ? err.message : "ошибка сети"));
     }).finally(function() {
         isSyncing = false;
         if (!floodTimerInterval && !isCurrentUserBanned()) sendBtn.prop('disabled', false).html('<i class="fas fa-paper-plane"></i>');
