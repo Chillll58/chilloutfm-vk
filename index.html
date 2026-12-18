@@ -30,6 +30,10 @@
     <link rel="icon" type="image/png" href="https://imgs.su/upload/671/2340987012.png">
     <link rel="apple-touch-icon" href="https://imgs.su/upload/671/2340987012.png">
 
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="cfm-app-version" content="2026-12-19-nick">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -1124,7 +1128,9 @@
             flex-shrink: 0;
         }
         .chat-input-field {
-            flex: 1;
+            display: block;
+            box-sizing: border-box;
+            flex: 1 1 auto;
             min-width: 0;
             background: #222;
             border: 1px solid #333;
@@ -1137,9 +1143,14 @@
         .chat-input-field:focus { border-color: #e8df31; }
         .chat-input-field:disabled { opacity: 0.55; cursor: not-allowed; }
         .chat-nick-field {
-            flex: 0 0 190px;
-            max-width: 190px;
+            flex: 0 0 210px;
+            max-width: 210px;
+            min-width: 165px;
+            padding: 11px 14px;
+            background: #262626;
+            border-color: rgba(232, 223, 49, 0.55);
         }
+        .chat-nick-field::placeholder { color: #cbd5e1; }
         .chat-nick-field.is-invalid {
             border-color: #ff5252 !important;
             box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.28);
@@ -1153,6 +1164,7 @@
             .chat-nick-field {
                 flex: 1 1 100%;
                 max-width: 100%;
+                min-width: 0;
                 padding: 9px 14px;
                 font-size: 13.5px;
             }
@@ -1669,7 +1681,7 @@
         </div>
 
         <form class="chat-input-bar" id="chat-form" novalidate>
-            <input type="text" class="chat-input-field chat-nick-field" id="chat-nick-input" name="nickname" placeholder="Имя или никнейм *" maxlength="25" autocomplete="nickname" aria-label="Имя или никнейм (обязательно)" required>
+            <input type="text" class="chat-input-field chat-nick-field" id="chat-nick-input" name="nickname" placeholder="Имя или никнейм *" maxlength="25" autocomplete="nickname" aria-label="Имя или никнейм (обязательно)" style="display:block;" required>
             <input type="text" class="chat-input-field" id="chat-input" placeholder="Написать в эфирный чат..." maxlength="300" autocomplete="off">
             <button type="submit" class="chat-send-btn" id="chat-send-btn" title="Отправить">
                 <i class="fas fa-paper-plane"></i>
