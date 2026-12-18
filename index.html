@@ -33,7 +33,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-19-nick">
+    <meta name="cfm-app-version" content="2026-12-19-contacts-footer">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -1417,10 +1417,31 @@
         }
 
         .contacts-footer-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
             text-align: center;
-            font-size: 11.5px;
-            color: #64748b;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #777;
             padding-top: 6px;
+        }
+        .contacts-age-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(232, 223, 49, 0.12);
+            border: 1px solid rgba(232, 223, 49, 0.5);
+            color: #e8df31;
+            font-size: 10.5px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+            flex-shrink: 0;
         }
 
         @media (max-width: 640px) {
@@ -1868,7 +1889,8 @@
             </div>
 
             <div class="contacts-footer-note">
-                &copy; 2026 ChilloutFM. Все права защищены.
+                <span>&copy; 2011&ndash;2026 Радио &laquo;ChilloutFM&raquo; &middot; г. Сургут. Все права защищены.</span>
+                <span class="contacts-age-badge" aria-label="Возрастное ограничение 16+">16+</span>
             </div>
         </div>
     </section>
