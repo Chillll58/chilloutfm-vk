@@ -33,13 +33,13 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-19-contacts-footer">
+    <meta name="cfm-app-version" content="2026-12-19-no-guest-nick">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
     <script>
-        var vkUser = { name: "Гость", avatar: "https://imgs.su/upload/671/2340987012.png", id: 0 };
+        var vkUser = { name: "", avatar: "https://imgs.su/upload/671/2340987012.png", id: 0 };
         if (typeof vkBridge !== 'undefined') {
             vkBridge.send('VKWebAppInit').catch(function(e) { console.warn(e); });
             vkBridge.send('VKWebAppGetUserInfo').then(function(data) {
@@ -48,8 +48,12 @@
                     try {
                         savedCustomName = (localStorage.getItem('chillout_chat_nick') || localStorage.getItem('chillout_chat_name') || '').trim();
                     } catch (e) {}
-                    if (!savedCustomName || savedCustomName === 'Гость') {
-                        vkUser.name = (data.first_name + (data.last_name ? ' ' + data.last_name : '')).substring(0, 25);
+                    var savedValid = (typeof validateChatNickname === 'function') ? validateChatNickname(savedCustomName).ok : false;
+                    if (!savedValid) {
+                        var candidate = (data.first_name + (data.last_name ? ' ' + data.last_name : '')).substring(0, 25);
+                        if (typeof validateChatNickname !== 'function' || validateChatNickname(candidate).ok) {
+                            vkUser.name = (typeof cleanNicknameValue === 'function') ? cleanNicknameValue(candidate) : candidate;
+                        }
                     }
                     vkUser.avatar = data.photo_100 || vkUser.avatar;
                     vkUser.id = data.id || 0;
@@ -1656,7 +1660,7 @@
                 </button>
                 <div class="chat-user-badge" id="chat-user-profile" title="Нажмите, чтобы изменить имя">
                     <img id="chat-my-avatar" src="https://imgs.su/upload/671/2340987012.png" alt="Avatar">
-                    <span id="chat-my-name">Гость</span>
+                    <span id="chat-my-name">Укажите имя</span>
                     <i class="fas fa-pen" style="font-size: 10px; color: #888;"></i>
                 </div>
             </div>
@@ -1702,7 +1706,7 @@
         </div>
 
         <form class="chat-input-bar" id="chat-form" novalidate>
-            <input type="text" class="chat-input-field chat-nick-field" id="chat-nick-input" name="nickname" placeholder="Имя или никнейм *" maxlength="25" autocomplete="nickname" aria-label="Имя или никнейм (обязательно)" style="display:block;" required>
+            <input type="text" class="chat-input-field chat-nick-field" id="chat-nick-input" name="nickname" placeholder="Имя или никнейм *" minlength="2" maxlength="25" autocomplete="nickname" aria-label="Имя или никнейм (обязательно)" style="display:block;" required>
             <input type="text" class="chat-input-field" id="chat-input" placeholder="Написать в эфирный чат..." maxlength="300" autocomplete="off">
             <button type="submit" class="chat-send-btn" id="chat-send-btn" title="Отправить">
                 <i class="fas fa-paper-plane"></i>
@@ -1735,9 +1739,9 @@
             <span><i class="fas fa-user-edit"></i> Имя в чате</span>
             <i class="fas fa-times" style="cursor:pointer; color:#888;" onclick="closeNicknameModal()"></i>
         </div>
-        <div class="custom-modal-desc">Укажите имя, которое будет отображаться рядом с вашими сообщениями:</div>
-        <input type="text" class="custom-modal-input" id="nickname-input" maxlength="25" placeholder="Ваше имя">
-        <div class="custom-modal-error" id="nickname-error">Введите имя (до 25 символов)</div>
+        <div class="custom-modal-desc">Укажите настоящее имя или никнейм (имя «Гость» запрещено):</div>
+        <input type="text" class="custom-modal-input" id="nickname-input" minlength="2" maxlength="25" placeholder="Имя или никнейм">
+        <div class="custom-modal-error" id="nickname-error">Укажите настоящее имя или никнейм (от 2 до 25 символов)</div>
         <div class="custom-modal-actions">
             <button type="button" class="btn-modal-cancel" onclick="closeNicknameModal()">Отмена</button>
             <button type="button" class="btn-modal-confirm" onclick="submitNickname()">Сохранить</button>
@@ -2206,9 +2210,70 @@ var nickUserEdited = false;
 function cleanNicknameValue(raw) {
     return String(raw || '')
         .replace(/<[^>]*>/g, '')
+        .replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, '')
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 25);
+}
+
+function normalizeNickForCheck(name, map) {
+    var s = String(name || '').toLowerCase().replace(/^[0-9\s._\-!?,;:#№()\[\]«»"'*]+|[0-9\s._\-!?,;:#№()\[\]«»"'*]+$/g, '');
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        out += map[ch] ? map[ch] : ch;
+    }
+    return out.replace(/[^a-zа-яё]+/g, '');
+}
+
+function validateChatNickname(raw) {
+    var clean = cleanNicknameValue(raw);
+    if (!clean) {
+        return { ok: false, value: '', error: 'Укажите настоящее имя или никнейм перед отправкой' };
+    }
+    if (clean.length < 2) {
+        return { ok: false, value: '', error: 'Имя или никнейм должно быть не короче 2 символов' };
+    }
+    var letters = clean.match(/[A-Za-zА-Яа-яЁё]/g);
+    if (!letters || letters.length < 2) {
+        return { ok: false, value: '', error: 'Укажите настоящее имя или никнейм (минимум 2 буквы)' };
+    }
+    var toCyr = {
+        a: 'а', b: 'в', c: 'с', e: 'е', g: 'г', h: 'н',
+        k: 'к', m: 'м', o: 'о', p: 'р', t: 'т',
+        x: 'х', y: 'у', '0': 'о', '3': 'з', '6': 'б', '@': 'а',
+        'ё': 'е'
+    };
+    var toLat = {
+        'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c',
+        'х': 'x', 'у': 'y', 'т': 't', 'к': 'k', 'м': 'm',
+        '0': 'o', '3': 'e', '1': 'i', '4': 'a', '5': 's', '@': 'a',
+        'ё': 'e'
+    };
+    var normCyr = normalizeNickForCheck(clean, toCyr);
+    var normLat = normalizeNickForCheck(clean, toLat);
+
+    var forbiddenCyr = [
+        'гость', 'гостя', 'гостья', 'гост', 'гостьи', 'гостью',
+        'аноним', 'анонимно', 'анонимный', 'анонимус',
+        'безимени', 'безника', 'неизвестный', 'неизвестно',
+        'слушатель', 'пользователь', 'юзер', 'никто'
+    ];
+    var forbiddenLat = [
+        'guest', 'gost', 'anon', 'anonymous', 'noname', 'nobody', 'unknown', 'user'
+    ];
+
+    if (forbiddenCyr.indexOf(normCyr) !== -1 || forbiddenLat.indexOf(normLat) !== -1) {
+        return { ok: false, value: '', error: 'Имя «Гость» и безликие подписи запрещены. Укажите реальное имя или никнейм' };
+    }
+    return { ok: true, value: clean, error: '' };
+}
+
+function clearStoredNickname() {
+    try {
+        localStorage.removeItem('chillout_chat_nick');
+        localStorage.removeItem('chillout_chat_name');
+    } catch (e) {}
 }
 
 function saveNicknameValue(name) {
@@ -2221,21 +2286,21 @@ function saveNicknameValue(name) {
 
 function getChatAuthorName() {
     var input = document.getElementById('chat-nick-input');
-    var clean = cleanNicknameValue(input ? input.value : '');
-    if (!clean) return '';
-    saveNicknameValue(clean);
-    if (input && input.value !== clean) {
-        input.value = clean;
+    var check = validateChatNickname(input ? input.value : '');
+    if (!check.ok) return '';
+    saveNicknameValue(check.value);
+    if (input && input.value !== check.value) {
+        input.value = check.value;
     }
-    return clean;
+    return check.value;
 }
 
 function syncNickInputFromUser(force) {
     var input = document.getElementById('chat-nick-input');
     if (!input) return;
-    var current = cleanNicknameValue(vkUser.name);
-    if (current && current !== 'Гость' && (force || (!nickUserEdited && !input.value.trim()))) {
-        input.value = current;
+    var check = validateChatNickname(vkUser.name);
+    if (check.ok && (force || (!nickUserEdited && !input.value.trim()))) {
+        input.value = check.value;
         input.classList.remove('is-invalid');
     }
 }
@@ -2244,9 +2309,13 @@ var savedName = '';
 try {
     savedName = localStorage.getItem('chillout_chat_nick') || localStorage.getItem('chillout_chat_name') || '';
 } catch (e) {}
-savedName = cleanNicknameValue(savedName);
-if (savedName && savedName !== "Гость" && vkUser.name === "Гость") {
-    vkUser.name = savedName;
+var savedCheck = validateChatNickname(savedName);
+if (savedCheck.ok) {
+    if (!vkUser.name) {
+        vkUser.name = savedCheck.value;
+    }
+} else if (savedName) {
+    clearStoredNickname();
 }
 
 (function initChatNickField() {
@@ -2255,17 +2324,40 @@ if (savedName && savedName !== "Гость" && vkUser.name === "Гость") {
     syncNickInputFromUser(true);
     nickInp.addEventListener('input', function() {
         nickUserEdited = true;
-        if (cleanNicknameValue(this.value)) {
+        var val = cleanNicknameValue(this.value);
+        if (!val) {
+            this.classList.remove('is-invalid');
+            return;
+        }
+        var res = validateChatNickname(val);
+        if (res.ok) {
+            this.classList.remove('is-invalid');
+        } else if (val.length >= 2 && res.error.indexOf('запрещены') !== -1) {
+            this.classList.add('is-invalid');
+        } else {
             this.classList.remove('is-invalid');
         }
     });
     nickInp.addEventListener('change', function() {
-        var clean = cleanNicknameValue(this.value);
-        if (clean) {
-            saveNicknameValue(clean);
-            this.value = clean;
+        var val = cleanNicknameValue(this.value);
+        if (!val) {
+            vkUser.name = '';
+            clearStoredNickname();
+            $('#chat-my-name').text('Укажите имя');
+            return;
+        }
+        var res = validateChatNickname(val);
+        if (res.ok) {
+            saveNicknameValue(res.value);
+            this.value = res.value;
             this.classList.remove('is-invalid');
-            $('#chat-my-name').text(clean);
+            $('#chat-my-name').text(res.value);
+        } else {
+            this.classList.add('is-invalid');
+            vkUser.name = '';
+            clearStoredNickname();
+            $('#chat-my-name').text('Укажите имя');
+            showChatNotice(res.error);
         }
     });
 })();
@@ -2279,7 +2371,7 @@ function showChatNotice(msg, isInfo) {
 
 function updateChatUserUI() {
     syncNickInputFromUser(false);
-    $('#chat-my-name').text(vkUser.name);
+    $('#chat-my-name').text(vkUser.name || 'Укажите имя');
     $('#chat-my-avatar').attr('src', vkUser.avatar);
     updateAdminUI();
     applyBanStateUI();
@@ -2402,12 +2494,12 @@ window.closeNicknameModal = function() {
     $('#nickname-modal').removeClass('active');
 };
 window.submitNickname = function() {
-    var val = cleanNicknameValue($('#nickname-input').val());
-    if (!val) {
-        $('#nickname-error').show();
+    var check = validateChatNickname($('#nickname-input').val());
+    if (!check.ok) {
+        $('#nickname-error').text(check.error).show();
         return;
     }
-    saveNicknameValue(val);
+    saveNicknameValue(check.value);
     nickUserEdited = true;
     syncNickInputFromUser(true);
     closeNicknameModal();
@@ -2421,7 +2513,8 @@ $('#nickname-input').on('keydown', function(e) {
     }
 });
 $('#chat-user-profile').on('click', function() {
-    var currentNick = cleanNicknameValue($('#chat-nick-input').val()) || (vkUser.name !== 'Гость' ? vkUser.name : '');
+    var check = validateChatNickname($('#chat-nick-input').val());
+    var currentNick = check.ok ? check.value : (validateChatNickname(vkUser.name).ok ? vkUser.name : '');
     $('#nickname-input').val(currentNick);
     $('#nickname-error').hide();
     $('#nickname-modal').addClass('active');
@@ -2467,7 +2560,7 @@ window.submitMessageReport = function() {
             snippet: pendingReportMsg.snippet,
             reason: $('#report-reason-select').val(),
             comment: ($('#report-comment-input').val() || '').trim(),
-            reporterName: vkUser.name,
+            reporterName: vkUser.name || 'Слушатель',
             reporterUid: vkUser.id,
             time: Date.now()
         }
@@ -2690,8 +2783,8 @@ window.confirmVkMusicAttach = function() {
     $('#vk-music-error').hide();
     var isPlaylist = /playlist|album/i.test(link);
     var defaultTitle = isPlaylist
-        ? ('Плейлист из ВК (' + vkUser.name + ')')
-        : ('Трек из музыки ВК (' + vkUser.name + ')');
+        ? (vkUser.name ? 'Плейлист из ВК (' + vkUser.name + ')' : 'Плейлист из ВК')
+        : (vkUser.name ? 'Трек из музыки ВК (' + vkUser.name + ')' : 'Трек из музыки ВК');
     var title = q || defaultTitle;
     var targetUrl = (link && /^https?:\/\/(m\.)?vk\.(com|ru)\//i.test(link))
         ? link
@@ -2804,7 +2897,15 @@ function saveStore(store) {
         method: 'POST',
         headers: getChatAdminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload)
-    }).then(function(r) { if (!r.ok) throw new Error('Save HTTP ' + r.status); return store; });
+    }).then(function(r) {
+        if (!r.ok) {
+            return r.json().catch(function() { return null; }).then(function(errBody) {
+                var msg = (errBody && errBody.error) ? errBody.error : ('Save HTTP ' + r.status);
+                throw new Error(msg);
+            });
+        }
+        return store;
+    });
 }
 
 function updateOnlineCounter(onlineMap) {
@@ -2863,7 +2964,7 @@ function renderMessages(list, forceScroll) {
 
     list.forEach(function(m, idx) {
         var msgId = m.id || ('idx_' + idx + '_' + (m.time || 0));
-        var isOwn = (m.uid && m.uid === vkUser.id && vkUser.id !== 0) || (m.did && m.did === deviceId && m.uid !== -1) || (vkUser.name && vkUser.name !== 'Гость' && m.author === vkUser.name && m.uid !== -1);
+        var isOwn = (m.uid && m.uid === vkUser.id && vkUser.id !== 0) || (m.did && m.did === deviceId && m.uid !== -1) || (vkUser.name && validateChatNickname(vkUser.name).ok && m.author === vkUser.name && m.uid !== -1);
         var quoteHtml = '';
         if (m.reply && m.reply.author) {
             quoteHtml = '<div class="chat-quote-box" data-jumpid="' + escapeAttr(m.reply.msgId || '') + '" title="Нажмите, чтобы перейти к сообщению">' +
@@ -3013,7 +3114,7 @@ function renderBanListModal() {
     }
     currentBanList.forEach(function(b, idx) {
         var item = $('<div class="ban-list-item"></div>');
-        item.append('<div><b>' + escapeHtml(b.author || 'Пользователь') + '</b><div style="font-size:11px; color:#888;">' + (b.uid ? ('VK ID: ' + b.uid) : 'Гость') + '</div></div>');
+        item.append('<div><b>' + escapeHtml(b.author || 'Пользователь') + '</b><div style="font-size:11px; color:#888;">' + (b.uid ? ('VK ID: ' + b.uid) : 'Без VK ID') + '</div></div>');
         var unbanBtn = $('<button type="button" class="btn-unban">Разбанить</button>');
         unbanBtn.on('click', function() { unbanUserByIndex(idx); });
         item.append(unbanBtn);
@@ -3102,16 +3203,21 @@ $('#chat-form').on('submit', function(e) {
     e.preventDefault();
     if (isSyncing || isCurrentUserBanned()) return;
     var nickInp = $('#chat-nick-input'), inp = $('#chat-input'), sendBtn = $('#chat-send-btn'), text = inp.val().trim();
-    if (!text && !pendingAttachment) return;
-
-    var authorName = getChatAuthorName();
-    if (!authorName) {
+    var nickCheck = validateChatNickname(nickInp.val());
+    if (!nickCheck.ok) {
         nickInp.addClass('is-invalid').focus();
-        showChatNotice("Укажите имя или никнейм перед отправкой");
+        showChatNotice(nickCheck.error);
         return;
     }
-    nickInp.removeClass('is-invalid');
+    var authorName = nickCheck.value;
+    saveNicknameValue(authorName);
+    nickInp.val(authorName).removeClass('is-invalid');
     $('#chat-my-name').text(authorName);
+
+    if (!text && !pendingAttachment) {
+        inp.focus();
+        return;
+    }
 
     if (!isAdmin) {
         var modReason = checkChatAutoMod(text);
