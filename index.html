@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
     <!-- Предзагрузка критических ресурсов -->
     <link rel="preconnect" href="https://listen8.myradio24.com">
@@ -33,7 +33,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-21-prev-track-vk-audit">
+    <meta name="cfm-app-version" content="2026-12-19-no-guest-nick">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -42,11 +42,6 @@
         var vkUser = { name: "", avatar: "https://imgs.su/upload/671/2340987012.png", id: 0 };
         if (typeof vkBridge !== 'undefined') {
             vkBridge.send('VKWebAppInit').catch(function(e) { console.warn(e); });
-           vkBridge.send('VKWebAppUpdateConfig', {
-                appearance: 'dark',
-                navigation_bar_color: '#0e0e13',
-                status_bar_style: 'light'
-            }).catch(function() {});
             vkBridge.send('VKWebAppGetUserInfo').then(function(data) {
                 if (data && data.first_name) {
                     var savedCustomName = '';
@@ -90,12 +85,12 @@
             display: flex;
             justify-content: center;
             background: #0e0e13;
-            padding: calc(8px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) 8px env(safe-area-inset-left, 0px);
+            padding: 8px 0;
             border-bottom: 1px solid rgba(255,255,255,0.09);
             position: sticky;
             top: 0;
             z-index: 120;
-            min-height: 44px;
+            height: 44px;
             box-sizing: border-box;
         }
         .tab {
@@ -1132,7 +1127,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px calc(20px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
+            padding: 10px 20px 14px 20px;
             background: #161616;
             flex-shrink: 0;
         }
@@ -1425,63 +1420,6 @@
             border-color: #e8df31;
         }
 
-        .contacts-rules-card {
-            background: rgba(18, 21, 30, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 16px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
-            text-align: left;
-        }
-        .contacts-rules-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-        .contacts-rules-title {
-            margin: 0;
-            font-size: 13.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #fff;
-        }
-        .contacts-rules-sub {
-            font-size: 11px;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-        .contacts-rules-list {
-            margin: 0;
-            padding-left: 18px;
-            font-size: 12.5px;
-            line-height: 1.5;
-            color: #cbd5e1;
-        }
-        .contacts-rules-list li + li { margin-top: 5px; }
-        .contacts-rules-list li::marker { color: #e8df31; }
-        .contacts-rules-list code {
-            color: #e8df31;
-            font-size: 11.5px;
-            background: rgba(255, 255, 255, 0.06);
-            padding: 1px 5px;
-            border-radius: 5px;
-        }
-        .contacts-policy-card { margin-bottom: 14px; }
-        .contacts-policy-hint {
-            font-size: 11.5px;
-            line-height: 1.35;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-        @media (max-width: 640px) {
-            .contacts-policy-card { flex-wrap: wrap; }
-            .contacts-policy-card .contact-action-chip { width: 100%; text-align: center; }
-        }
-
         .contacts-footer-note {
             display: flex;
             align-items: center;
@@ -1608,9 +1546,6 @@
                                 </button>
                                 <button type="button" class="home-action-btn" onclick="sendLiveTrackToChat()">
                                     <i class="fas fa-comment-dots"></i> В чат
-                                </button>
-                                <button type="button" class="home-action-btn" onclick="sendPreviousTrackToChat()">
-                                    <i class="fas fa-history"></i> Прошлый трек
                                 </button>
                                 <button type="button" id="home-copy-btn" class="home-action-btn" onclick="copyLiveTrackTitle()">
                                     <i class="far fa-copy"></i> <span id="home-copy-label">Копировать</span>
@@ -1957,37 +1892,6 @@
                 </div>
             </div>
 
-            <div class="contacts-rules-card" id="chat-rules">
-                <div class="contacts-rules-header">
-                    <div class="contact-icon-badge"><i class="fas fa-shield-alt"></i></div>
-                    <div>
-                        <h3 class="contacts-rules-title">Правила чата эфира</h3>
-                        <div class="contacts-rules-sub">Возрастная отметка 16+ &middot; действует автомодерация</div>
-                    </div>
-                </div>
-                <ul class="contacts-rules-list">
-                    <li><b>Имя или никнейм:</b> от 2 до 25 символов (минимум 2 буквы). Подписи &laquo;Гость&raquo;, &laquo;Аноним&raquo; и заглушки запрещены.</li>
-                    <li><b>Контент:</b> запрещены мат (включая замаскированный и транслит), оскорбления, материалы 18+, реклама, казино, ставки и запрещённые темы.</li>
-                    <li><b>Ссылки:</b> разрешены только <code>vk.com</code>, <code>vk.ru</code> и <code>chilloutfm.ru</code>; сторонние мессенджеры, сокращатели и редиректы отклоняются.</li>
-                    <li><b>Антифлуд:</b> пауза между сообщениями &mdash; 3 сек., повторы подряд блокируются на 20 сек.</li>
-                    <li><b>Фото и модерация:</b> загружайте только безопасные изображения по теме эфира. Нарушения можно отметить кнопкой жалобы; модератор вправе удалить сообщение или ограничить доступ.</li>
-                </ul>
-            </div>
-
-            <div class="contact-glass-card contacts-policy-card">
-                <div class="contact-card-left">
-                    <div class="contact-icon-badge"><i class="fas fa-user-shield"></i></div>
-                    <div class="contact-meta">
-                        <div class="contact-card-label">Документы и данные</div>
-                        <a href="https://chilloutfm.ru/privacy-policies.pdf" target="_blank" rel="noopener noreferrer" class="contact-card-value">Политика конфиденциальности</a>
-                        <div class="contacts-policy-hint">Обработка данных ВК, чата, localStorage и Яндекс.Метрики</div>
-                    </div>
-                </div>
-                <a href="https://chilloutfm.ru/privacy-policies.pdf" target="_blank" rel="noopener noreferrer" class="contact-action-chip">
-                    <i class="fas fa-external-link-alt"></i> Открыть
-                </a>
-            </div>
-
             <div class="contacts-footer-note">
                 <span>&copy; 2011&ndash;2026 Радио &laquo;ChilloutFM&raquo; &middot; г. Сургут. Все права защищены.</span>
                 <span class="contacts-age-badge" aria-label="Возрастное ограничение 16+">16+</span>
@@ -1998,7 +1902,7 @@
 
 <script>
 // --- ПЕРЕМЕННЫЕ И ОСНОВНЫЕ ФУНКЦИИ ---
-var defImg = "https://chilloutfm.ru/wp-content/uploads/2018/11/Chillout-logo-250.png";
+var defImg = "https://imgs.su/upload/671/2340987012.png";
 var audio = document.getElementById('stream');
 var playBtn = document.getElementById('play-btn');
 var volSlider = document.getElementById('vol-slider');
@@ -2018,7 +1922,7 @@ var MAIN_STREAM_URL = "https://listen8.myradio24.com/8795";
 
 // Базовый автофильтр пользовательского контента в чате (дополняется модерацией и жалобой)
 var BLOCKED_PATTERNS = [
-    /https?:\/\/(?!(?:www\.|m\.)?(?:vk\.(?:com|ru)\/|chilloutfm\.ru(?:\/|$)))/i,
+    /https?:\/\/(?!vk\.com\/|m\.vk\.com\/|vk\.ru\/)/i,
     /t\.me\//i,
     /telegram\.me/i,
     /порно|xxx|18\+|казино|ставки|наркотик|закладк/i
@@ -2856,30 +2760,6 @@ window.sendPlaylistTrackToChat = function(index) {
     }
 };
 
-function getPreviousTrackLabel() {
-    var prev = (Array.isArray(playlistItemsCache) && playlistItemsCache.length > 1)
-        ? playlistItemsCache[1]
-        : null;
-    if (!prev) return "";
-    return prev.title ? (prev.artist + ' - ' + prev.title) : prev.artist;
-}
-
-window.sendPreviousTrackToChat = function() {
-    var prevLabel = getPreviousTrackLabel();
-    if (!prevLabel) {
-        showChatNotice("Предыдущий трек пока недоступен", true);
-        return;
-    }
-    var prevItem = playlistItemsCache[1];
-    if (setAttachment({
-        type: 'live',
-        song: prevLabel,
-        cover: (prevItem && prevItem.cover) ? prevItem.cover : defImg
-    })) {
-        window.sw('chat', null);
-    }
-};
-
 window.openVkMusicModal = function() {
     if (isCurrentUserBanned()) return;
     $('#vk-track-query').val('');
@@ -3339,13 +3219,6 @@ $('#chat-form').on('submit', function(e) {
         return;
     }
 
-    if (/^\/?(прошлый|предыдущий)\s*трек$/i.test(text)) {
-        var prevText = getPreviousTrackLabel() || "История предыдущих треков пока пуста.";
-        showChatNotice("Прошлый трек: " + prevText, true);
-        inp.val('');
-        return;
-    }
-
     if (!isAdmin) {
         var modReason = checkChatAutoMod(text);
         if (modReason) {
@@ -3370,6 +3243,10 @@ $('#chat-form').on('submit', function(e) {
         author: authorName, avatar: vkUser.avatar, text: text,
         att: pendingAttachment, reply: pendingReply, time: now, uid: vkUser.id, did: deviceId
     };
+    inp.val('');
+    clearAttachment();
+    clearReply();
+
     fetchLatestStore().then(function(store) {
         currentBanList = store.bans;
         if (isCurrentUserBanned()) { applyBanStateUI(); throw new Error("USER_BANNED"); }
@@ -3379,9 +3256,6 @@ $('#chat-form').on('submit', function(e) {
         lastHeartbeatSent = Date.now();
         return saveStore(store);
     }).then(function(updated) {
-        inp.val('');
-        clearAttachment();
-        clearReply();
         lastMsgSentTime = Date.now();
         lastMsgTextSent = text;
         updateOnlineCounter(updated.online);
@@ -3599,4 +3473,4 @@ setInterval(renderProgramSchedule, 1000);
 <noscript><div><img src="https://mc.yandex.ru/watch/111323010" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
 </body>
-</html>
+</html> 
