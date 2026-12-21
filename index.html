@@ -42,12 +42,11 @@
         var vkUser = { name: "", avatar: "https://imgs.su/upload/671/2340987012.png", id: 0 };
         if (typeof vkBridge !== 'undefined') {
             vkBridge.send('VKWebAppInit').catch(function(e) { console.warn(e); });
-            vkBridge.send('VKWebAppUpdateConfig', {
+           vkBridge.send('VKWebAppUpdateConfig', {
                 appearance: 'dark',
                 navigation_bar_color: '#0e0e13',
                 status_bar_style: 'light'
             }).catch(function() {});
-        }
             vkBridge.send('VKWebAppGetUserInfo').then(function(data) {
                 if (data && data.first_name) {
                     var savedCustomName = '';
