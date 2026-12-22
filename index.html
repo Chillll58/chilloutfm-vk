@@ -1510,6 +1510,367 @@
             }
         }
     </style>
+    <!-- ==================== НОВОГОДНЕЕ ОФОРМЛЕНИЕ (1 ДЕКАБРЯ — 14 ЯНВАРЯ, 15 ЯНВАРЯ 00:00 АВТОВЫКЛЮЧЕНИЕ) ==================== -->
+    <style id="cfm-vk-ny-styles">
+        /* Все правила действуют только когда JS добавил класс .cfm-ny-season */
+        body.cfm-ny-season #cfm-vk-ny-fw-wash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 95;
+            mix-blend-mode: screen;
+            opacity: 0.72;
+            background: radial-gradient(ellipse 85% 75% at 50% 25%, rgba(255, 213, 79, 0.24) 0%, rgba(255, 213, 79, 0.08) 48%, transparent 78%);
+            animation: cfm-vk-fw-wash 10s ease-in-out infinite;
+            will-change: opacity, background;
+        }
+        body.cfm-ny-season #cfm-vk-ny-fw-wash.is-live-sync {
+            animation: none;
+            opacity: 0;
+            transition: opacity 0.08s linear;
+        }
+        @keyframes cfm-vk-fw-wash {
+            0%, 100% {
+                opacity: 0.16;
+                background: radial-gradient(ellipse 85% 75% at 22% 20%, rgba(255, 213, 79, 0.26) 0%, rgba(255, 213, 79, 0.09) 46%, transparent 78%);
+            }
+            25% {
+                opacity: 0.85;
+                background: radial-gradient(ellipse 85% 75% at 78% 24%, rgba(34, 211, 238, 0.28) 0%, rgba(34, 211, 238, 0.10) 48%, transparent 80%);
+            }
+            50% {
+                opacity: 0.28;
+                background: radial-gradient(ellipse 85% 75% at 50% 32%, rgba(255, 82, 82, 0.25) 0%, rgba(255, 82, 82, 0.08) 46%, transparent 78%);
+            }
+            75% {
+                opacity: 0.82;
+                background: radial-gradient(ellipse 85% 75% at 24% 34%, rgba(224, 64, 251, 0.26) 0%, rgba(224, 64, 251, 0.09) 46%, transparent 78%);
+            }
+        }
+
+        body.cfm-ny-season #cfm-vk-ny-fw-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 96;
+            mix-blend-mode: screen;
+        }
+
+        /* Бенгальские огни в нижних углах */
+        body.cfm-ny-season .cfm-vk-ny-sparkler {
+            position: fixed;
+            bottom: 14px;
+            width: 78px;
+            height: 78px;
+            pointer-events: none;
+            z-index: 97;
+            mix-blend-mode: screen;
+            opacity: 0.72;
+        }
+        body.cfm-ny-season .cfm-vk-ny-sparkler.is-left { left: 2px; }
+        body.cfm-ny-season .cfm-vk-ny-sparkler.is-right { right: 2px; }
+        body.cfm-ny-season .cfm-vk-ny-sparkler::before {
+            content: '';
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 250, 220, 0.85) 0%, rgba(255, 213, 79, 0.42) 26%, transparent 68%);
+            animation: cfm-vk-spark-core 1.2s ease-in-out infinite alternate;
+        }
+        body.cfm-ny-season .cfm-vk-ny-sparkler::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                conic-gradient(from 0deg,
+                    transparent 0deg 14deg, rgba(255, 245, 214, 0.75) 16deg, transparent 20deg 46deg,
+                    rgba(255, 213, 79, 0.80) 48deg, transparent 52deg 86deg,
+                    rgba(255, 255, 255, 0.75) 88deg, transparent 92deg 130deg,
+                    rgba(255, 213, 79, 0.72) 132deg, transparent 136deg 178deg,
+                    rgba(255, 245, 214, 0.78) 180deg, transparent 184deg 224deg,
+                    rgba(255, 213, 79, 0.72) 226deg, transparent 230deg 272deg,
+                    rgba(255, 255, 255, 0.80) 274deg, transparent 278deg 320deg,
+                    rgba(255, 213, 79, 0.75) 322deg, transparent 326deg 360deg);
+            -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 32%, transparent 68%);
+            mask-image: radial-gradient(circle, transparent 12%, #000 32%, transparent 68%);
+            animation: cfm-vk-spark-spin 4.6s linear infinite;
+        }
+        @keyframes cfm-vk-spark-core {
+            0% { transform: scale(0.78); opacity: 0.6; }
+            100% { transform: scale(1.12); opacity: 0.96; }
+        }
+        @keyframes cfm-vk-spark-spin {
+            0% { transform: rotate(0deg) scale(0.92); }
+            50% { transform: rotate(180deg) scale(1.06); }
+            100% { transform: rotate(360deg) scale(0.92); }
+        }
+
+        /* Во вкладке чата отключаем салюты, отсвет и бенгальские огни, чтобы не мешать чтению и вводу */
+        body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-fw-wash,
+        body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-fw-canvas,
+        body.cfm-ny-season.cfm-vk-in-chat .cfm-vk-ny-sparkler,
+        body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-snow-toggle,
+        body.cfm-ny-season.cfm-vk-in-chat .cfm-vk-ny-corner {
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+        body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-snow {
+            opacity: 0.45 !important;
+        }
+
+        /* Крупная переливающаяся гирлянда строго ПОД липкой панелью .tabs */
+        body.cfm-ny-season #cfm-vk-ny-garland {
+            position: fixed;
+            top: calc(44px + env(safe-area-inset-top, 0px));
+            left: 0;
+            right: 0;
+            height: 24px;
+            pointer-events: none;
+            z-index: 115;
+            overflow: visible;
+        }
+        body.cfm-ny-season #cfm-vk-ny-garland .cfm-vk-ny-wire {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            display: block;
+        }
+        body.cfm-ny-season .cfm-vk-ny-bulb {
+            position: absolute;
+            width: 9px;
+            height: 11px;
+            margin-left: -4.5px;
+            border-radius: 50% 50% 58% 58%;
+            background: #ffd54f;
+            box-shadow: 0 0 10px 2px rgba(255, 213, 79, 0.85), 0 0 20px 5px rgba(255, 213, 79, 0.35);
+            animation: cfm-bulb-rainbow 6.8s ease-in-out infinite;
+        }
+        body.cfm-ny-season .cfm-vk-ny-bulb::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 2px;
+            width: 5px;
+            height: 3px;
+            border-radius: 2px 2px 0 0;
+            background: #2c3e50;
+        }
+        body.cfm-ny-season .cfm-vk-ny-bulb::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 2.5px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.78);
+        }
+        @keyframes cfm-bulb-rainbow {
+            0%, 100% {
+                background: #ffd54f;
+                box-shadow: 0 0 10px 2px rgba(255, 213, 79, 0.90), 0 0 22px 6px rgba(255, 213, 79, 0.35);
+                transform: scale(1);
+            }
+            16% {
+                background: #ff5252;
+                box-shadow: 0 0 11px 2px rgba(255, 82, 82, 0.90), 0 0 22px 6px rgba(255, 82, 82, 0.35);
+                transform: scale(1.06);
+            }
+            33% {
+                background: #00e676;
+                box-shadow: 0 0 11px 2px rgba(0, 230, 118, 0.88), 0 0 22px 6px rgba(0, 230, 118, 0.34);
+                transform: scale(0.95);
+            }
+            50% {
+                background: #22d3ee;
+                box-shadow: 0 0 12px 2px rgba(34, 211, 238, 0.92), 0 0 24px 6px rgba(34, 211, 238, 0.38);
+                transform: scale(1.06);
+            }
+            66% {
+                background: #e040fb;
+                box-shadow: 0 0 11px 2px rgba(224, 64, 251, 0.88), 0 0 22px 6px rgba(224, 64, 251, 0.34);
+                transform: scale(0.96);
+            }
+            83% {
+                background: #fff5d6;
+                box-shadow: 0 0 12px 2px rgba(255, 245, 214, 0.92), 0 0 24px 6px rgba(255, 245, 214, 0.40);
+                transform: scale(1.04);
+            }
+        }
+
+        /* Пышные еловые ветки с покачивающимися шарами в верхних углах под .tabs */
+        body.cfm-ny-season .cfm-vk-ny-corner {
+            position: fixed;
+            top: calc(44px + env(safe-area-inset-top, 0px));
+            width: 112px;
+            height: 84px;
+            pointer-events: none;
+            z-index: 112;
+            opacity: 0.86;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.48));
+            transform-origin: top left;
+            animation: cfm-vk-sway-l 6.5s ease-in-out infinite;
+        }
+        body.cfm-ny-season .cfm-vk-ny-corner.is-left { left: 0; }
+        body.cfm-ny-season .cfm-vk-ny-corner.is-right { right: 0; transform-origin: top right; transform: scaleX(-1); animation-name: cfm-vk-sway-r; }
+        @keyframes cfm-vk-sway-l {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(1.4deg); }
+        }
+        @keyframes cfm-vk-sway-r {
+            0%, 100% { transform: scaleX(-1) rotate(0deg); }
+            50% { transform: scaleX(-1) rotate(1.4deg); }
+        }
+
+        /* Компактная плашка-поздравление */
+        body.cfm-ny-season #cfm-vk-ny-greeting {
+            position: fixed;
+            top: calc(64px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 114;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: rgba(11, 14, 24, 0.84);
+            border: 1px solid rgba(255, 213, 79, 0.45);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), 0 0 10px rgba(34, 211, 238, 0.22);
+            color: #fff5d6;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-greeting {
+            display: none;
+        }
+
+        /* Живой снегопад (чистый CSS, не скрывается при prefers-reduced-motion) */
+        body.cfm-ny-season #cfm-vk-ny-snow {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 110;
+            overflow: hidden;
+            display: block;
+        }
+        body.cfm-ny-season #cfm-vk-ny-snow.is-off {
+            display: none !important;
+        }
+        body.cfm-ny-season .cfm-vk-ny-flake {
+            position: absolute;
+            top: -22px;
+            pointer-events: none;
+            user-select: none;
+            will-change: transform, opacity;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        body.cfm-ny-season .cfm-vk-ny-flake.is-dot {
+            border-radius: 50%;
+            background: rgba(240, 249, 255, 0.95);
+            box-shadow: 0 0 6px 1px rgba(224, 242, 254, 0.65);
+            animation-name: cfm-vk-snow-fall;
+        }
+        body.cfm-ny-season .cfm-vk-ny-flake.is-glyph {
+            color: #e6f7ff;
+            line-height: 1;
+            text-shadow: 0 0 7px rgba(34, 211, 238, 0.65);
+            animation-name: cfm-vk-snow-spin;
+        }
+        @keyframes cfm-vk-snow-fall {
+            0% { transform: translate3d(0, -18px, 0); opacity: 0; }
+            8% { opacity: var(--cfm-op, 0.80); }
+            90% { opacity: var(--cfm-op, 0.80); }
+            100% { transform: translate3d(var(--cfm-drift, 24px), 106vh, 0); opacity: 0; }
+        }
+        @keyframes cfm-vk-snow-spin {
+            0% { transform: translate3d(0, -22px, 0) rotate(0deg); opacity: 0; }
+            8% { opacity: var(--cfm-op, 0.80); }
+            90% { opacity: var(--cfm-op, 0.80); }
+            100% { transform: translate3d(var(--cfm-drift, 26px), 106vh, 0) rotate(220deg); opacity: 0; }
+        }
+
+        /* Компактная кнопка «Снег вкл / выкл» */
+        body.cfm-ny-season #cfm-vk-ny-snow-toggle {
+            position: fixed;
+            left: 10px;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            z-index: 118;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 18px;
+            background: rgba(15, 19, 32, 0.90);
+            border: 1px solid rgba(34, 211, 238, 0.44);
+            color: #e2e8f0;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+        }
+        body.cfm-ny-season #cfm-vk-ny-snow-toggle.is-off {
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #94a3b8;
+        }
+
+        /* Небольшой отступ сверху у контента под гирлянду/плашку */
+        body.cfm-ny-season .immersive-artist-section {
+            padding-top: 38px;
+        }
+        body.cfm-ny-season .list-container,
+        body.cfm-ny-season .contacts-section {
+            padding-top: 42px;
+        }
+
+        /* Нарядные карточки со «снежком» и подсветкой */
+        body.cfm-ny-season .station-hero-card,
+        body.cfm-ny-season .home-glass-card,
+        body.cfm-ny-season .program-schedule-section,
+        body.cfm-ny-season .playlist-glass-card,
+        body.cfm-ny-season .contacts-hero-card,
+        body.cfm-ny-season .contact-glass-card {
+            border-top-color: rgba(255, 255, 255, 0.48) !important;
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.34),
+                inset 0 6px 12px -6px rgba(224, 242, 254, 0.22),
+                0 10px 26px rgba(0, 0, 0, 0.40),
+                0 0 18px rgba(34, 211, 238, 0.14);
+        }
+
+        /* Снег на тексте и мягкое тёпло-ледяное свечение заголовков */
+        body.cfm-ny-season .station-brand-title,
+        body.cfm-ny-season .program-main-heading,
+        body.cfm-ny-season .contacts-title,
+        body.cfm-ny-season #live-artist-name {
+            text-shadow:
+                0 -2px 2px rgba(255, 255, 255, 0.68),
+                0 -4px 9px rgba(224, 242, 254, 0.42),
+                0 0 16px rgba(232, 223, 49, 0.28),
+                0 0 28px rgba(34, 211, 238, 0.22);
+        }
+
+        @media (max-width: 600px) {
+            body.cfm-ny-season .cfm-vk-ny-corner { width: 76px; height: 57px; opacity: 0.72; }
+            body.cfm-ny-season .cfm-vk-ny-bulb { width: 7px; height: 9px; margin-left: -3.5px; }
+            body.cfm-ny-season .cfm-vk-ny-bulb:nth-of-type(even) { display: none; }
+            body.cfm-ny-season .cfm-vk-ny-sparkler { width: 58px; height: 58px; opacity: 0.58; }
+        }
+    </style>
+
 </head>
 <body>
 
@@ -3584,6 +3945,250 @@ setInterval(renderProgramSchedule, 1000);
    });
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/111323010" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+
+<!-- ==================== НОВОГОДНИЙ СКРИПТ (АВТОВЫКЛЮЧЕНИЕ 15 ЯНВАРЯ 00:00 UTC+5) ==================== -->
+<script>
+(function () {
+    function getSurgutNowDate() {
+        var now = new Date();
+        return new Date(now.getTime() + (5 * 60 * 60 * 1000));
+    }
+    function isNewYearSeason() {
+        var d = getSurgutNowDate();
+        var m = d.getUTCMonth() + 1; // 1..12
+        var day = d.getUTCDate();
+        return (m === 12) || (m === 1 && day < 15);
+    }
+
+    // Если не сезон (15 января 00:00 — 30 ноября), ничего не добавляем и не запускаем
+    if (!isNewYearSeason()) return;
+
+    document.body.classList.add('cfm-ny-season');
+
+    // Синхронизация состояния вкладки чата, чтобы не мешать сообщениям и вводу
+    function syncChatClass() {
+        var chatEl = document.getElementById('chat');
+        document.body.classList.toggle('cfm-vk-in-chat', !!(chatEl && chatEl.classList.contains('active')));
+    }
+    var origSw = window.sw;
+    if (typeof origSw === 'function') {
+        window.sw = function (id, el) {
+            var res = origSw.apply(this, arguments);
+            syncChatClass();
+            return res;
+        };
+    }
+
+    // 1. Фоновая подсветка + canvas салютов
+    var fwWash = document.createElement('div');
+    fwWash.id = 'cfm-vk-ny-fw-wash';
+    fwWash.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(fwWash);
+
+    var fwCanvas = document.createElement('canvas');
+    fwCanvas.id = 'cfm-vk-ny-fw-canvas';
+    fwCanvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(fwCanvas);
+
+    // 2. Бенгальские огни
+    var spL = document.createElement('div');
+    spL.className = 'cfm-vk-ny-sparkler is-left';
+    spL.setAttribute('aria-hidden', 'true');
+    var spR = document.createElement('div');
+    spR.className = 'cfm-vk-ny-sparkler is-right';
+    spR.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(spL);
+    document.body.appendChild(spR);
+
+    // 3. Гирлянда под липкой панелью .tabs
+    var garland = document.createElement('div');
+    garland.id = 'cfm-vk-ny-garland';
+    garland.setAttribute('aria-hidden', 'true');
+    var gHtml = '<svg class="cfm-vk-ny-wire" viewBox="0 0 1200 20" preserveAspectRatio="none">' +
+        '<path d="M0 3 Q75 18 150 3 T300 3 T450 3 T600 3 T750 3 T900 3 T1050 3 T1200 3" fill="none" stroke="rgba(255,245,214,0.34)" stroke-width="1.8"/>' +
+        '</svg>';
+    var gCount = 18;
+    for (var i = 0; i < gCount; i++) {
+        var leftPct = (((i + 0.5) / gCount) * 100).toFixed(2);
+        var topPx = (3 + Math.abs(Math.sin((i / (gCount - 1)) * 8 * Math.PI)) * 9).toFixed(1);
+        var delay = (i * 0.42).toFixed(2);
+        gHtml += '<span class="cfm-vk-ny-bulb" style="left:' + leftPct + '%;top:' + topPx + 'px;animation-delay:-' + delay + 's;"></span>';
+    }
+    garland.innerHTML = gHtml;
+    document.body.appendChild(garland);
+
+    // 4. Еловые ветки с шарами (inline SVG)
+    var branchSvg = '<path d="M-6 4C24 10 58 24 96 52" stroke="#0b3b20" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M-4 18C22 34 48 56 72 86" stroke="#0b3b20" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M6 2C14 16 20 30 22 44M20 6C32 16 42 28 48 40M36 14C50 20 64 28 74 38M56 24C68 28 80 34 90 42" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M8 24C20 28 34 34 46 44M22 38C34 44 46 52 56 62M12 28C10 42 12 56 18 70" stroke="#166534" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M14 8C24 10 34 14 42 18M48 22C58 24 68 28 76 34" stroke="#f0f9ff" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round"/>' +
+        '<line x1="36" y1="18" x2="36" y2="42" stroke="#fff5d6" stroke-width="1.1"/>' +
+        '<circle cx="36" cy="50" r="9.5" fill="#ef4444"/><circle cx="33" cy="47" r="2.6" fill="#ffffff" fill-opacity="0.75"/>' +
+        '<line x1="72" y1="34" x2="72" y2="56" stroke="#fff5d6" stroke-width="1.1"/>' +
+        '<circle cx="72" cy="64" r="8.5" fill="#ffd54f"/><circle cx="69" cy="61" r="2.2" fill="#ffffff" fill-opacity="0.8"/>' +
+        '<line x1="98" y1="48" x2="98" y2="68" stroke="#fff5d6" stroke-width="1"/>' +
+        '<circle cx="98" cy="75" r="7" fill="#22d3ee"/><circle cx="95.5" cy="72.5" r="1.8" fill="#ffffff" fill-opacity="0.85"/>';
+
+    var cL = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    cL.setAttribute('class', 'cfm-vk-ny-corner is-left');
+    cL.setAttribute('viewBox', '0 0 140 105');
+    cL.setAttribute('fill', 'none');
+    cL.setAttribute('aria-hidden', 'true');
+    cL.innerHTML = branchSvg;
+
+    var cR = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    cR.setAttribute('class', 'cfm-vk-ny-corner is-right');
+    cR.setAttribute('viewBox', '0 0 140 105');
+    cR.setAttribute('fill', 'none');
+    cR.setAttribute('aria-hidden', 'true');
+    cR.innerHTML = branchSvg;
+    document.body.appendChild(cL);
+    document.body.appendChild(cR);
+
+    // 5. Плашка-поздравление
+    var surgutMonth = getSurgutNowDate().getUTCMonth() + 1;
+    var badge = document.createElement('div');
+    badge.id = 'cfm-vk-ny-greeting';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML = '<span style="color:#ffd54f;">✦</span><span>' + (surgutMonth === 12 ? 'С наступающим! 2027' : 'С Новым 2027 годом!') + '</span><span style="color:#ffd54f;">✦</span>';
+    document.body.appendChild(badge);
+
+    // 6. Живой снегопад (30 снежинок) + кнопка «Снег вкл / выкл»
+    var snow = document.createElement('div');
+    snow.id = 'cfm-vk-ny-snow';
+    snow.setAttribute('aria-hidden', 'true');
+    var sHtml = '';
+    for (var j = 0; j < 30; j++) {
+        var isGlyph = (j % 3 === 0);
+        var sLeft = ((j * 37.3 + 11.7) % 100).toFixed(2);
+        var sDur = (8 + ((j * 7) % 12)).toFixed(2);
+        var sDel = (-1 * ((j * 2.9) % parseFloat(sDur))).toFixed(2);
+        var sDrift = ((j % 2 === 0 ? 1 : -1) * (14 + ((j * 9) % 30))) + 'px';
+        var sOp = (0.48 + ((j % 5) * 0.10)).toFixed(2);
+        if (isGlyph) {
+            var fs = 11 + (j % 6);
+            sHtml += '<span class="cfm-vk-ny-flake is-glyph" style="left:' + sLeft + '%;font-size:' + fs + 'px;animation-duration:' + sDur + 's;animation-delay:' + sDel + 's;--cfm-drift:' + sDrift + ';--cfm-op:' + sOp + ';">❄</span>';
+        } else {
+            var sz = (3.0 + ((j * 1.1) % 3.4)).toFixed(1);
+            sHtml += '<span class="cfm-vk-ny-flake is-dot" style="left:' + sLeft + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + sDur + 's;animation-delay:' + sDel + 's;--cfm-drift:' + sDrift + ';--cfm-op:' + sOp + ';"></span>';
+        }
+    }
+    snow.innerHTML = sHtml;
+    document.body.appendChild(snow);
+
+    var toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.id = 'cfm-vk-ny-snow-toggle';
+    toggleBtn.setAttribute('aria-label', 'Включить или выключить снег');
+    document.body.appendChild(toggleBtn);
+
+    var SNOW_KEY = 'cfm_vk_ny_snow_v1';
+    var snowOff = false;
+    try {
+        var sv = window.localStorage.getItem(SNOW_KEY);
+        snowOff = (sv === '0' || sv === 'off');
+    } catch (e) {}
+    function applySnow() {
+        snow.classList.toggle('is-off', snowOff);
+        toggleBtn.classList.toggle('is-off', snowOff);
+        toggleBtn.textContent = snowOff ? '❄️ Снег выкл' : '❄️ Снег вкл';
+    }
+    applySnow();
+    toggleBtn.addEventListener('click', function () {
+        snowOff = !snowOff;
+        try { window.localStorage.setItem(SNOW_KEY, snowOff ? '0' : '1'); } catch (e) {}
+        applySnow();
+    });
+
+    // 7. Canvas салютов с синхронным цветным мерцанием фона
+    if (fwCanvas.getContext) {
+        var ctx = fwCanvas.getContext('2d');
+        var w = 0, h = 0;
+        function resize() {
+            w = fwCanvas.width = window.innerWidth;
+            h = fwCanvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        var palette = [
+            { r: 255, g: 213, b: 79 },
+            { r: 255, g: 82,  b: 82 },
+            { r: 0,   g: 230, b: 118 },
+            { r: 34,  g: 211, b: 238 },
+            { r: 224, g: 64,  b: 251 },
+            { r: 255, g: 245, b: 214 }
+        ];
+        var particles = [];
+        var flashes = [];
+        var lastBurst = 0;
+        var washAlpha = 0;
+        fwWash.classList.add('is-live-sync');
+
+        function spawnBurst() {
+            var col = palette[Math.floor(Math.random() * palette.length)];
+            var px = 0.14 + Math.random() * 0.72;
+            var py = 0.14 + Math.random() * 0.34;
+            var x = w * px, y = h * py;
+            var cnt = window.innerWidth <= 600 ? 18 : 30;
+            flashes.push({ x: x, y: y, r: window.innerWidth <= 600 ? 140 : 220, col: col, life: 1 });
+            var rgb = col.r + ',' + col.g + ',' + col.b;
+            fwWash.style.background = 'radial-gradient(ellipse 90% 80% at ' + (px * 100).toFixed(1) + '% ' + (py * 100).toFixed(1) + '%, rgba(' + rgb + ',0.30) 0%, rgba(' + rgb + ',0.14) 42%, rgba(' + rgb + ',0.04) 74%, transparent 100%)';
+            washAlpha = 0.95;
+            fwWash.style.opacity = '0.95';
+            for (var k = 0; k < cnt; k++) {
+                var ang = (Math.PI * 2 * k) / cnt + (Math.random() - 0.5) * 0.25;
+                var spd = 1.2 + Math.random() * 2.4;
+                particles.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, decay: 0.016 + Math.random() * 0.012, col: col, size: 1.5 + Math.random() * 1.5 });
+            }
+        }
+
+        function tick(ts) {
+            if (!document.body.classList.contains('cfm-vk-in-chat')) {
+                ctx.clearRect(0, 0, w, h);
+                if (!lastBurst || ts - lastBurst > 1900) {
+                    spawnBurst();
+                    lastBurst = ts;
+                }
+                if (washAlpha > 0) {
+                    washAlpha = Math.max(0, washAlpha - 0.015);
+                    fwWash.style.opacity = washAlpha.toFixed(3);
+                }
+                for (var f = flashes.length - 1; f >= 0; f--) {
+                    var fl = flashes[f];
+                    var grad = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r);
+                    grad.addColorStop(0, 'rgba(' + fl.col.r + ',' + fl.col.g + ',' + fl.col.b + ',' + (fl.life * 0.26).toFixed(3) + ')');
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    fl.life -= 0.02;
+                    if (fl.life <= 0) flashes.splice(f, 1);
+                }
+                for (var p = particles.length - 1; p >= 0; p--) {
+                    var pt = particles[p];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.vy += 0.03;
+                    pt.vx *= 0.985;
+                    pt.life -= pt.decay;
+                    if (pt.life <= 0) { particles.splice(p, 1); continue; }
+                    ctx.fillStyle = 'rgba(' + pt.col.r + ',' + pt.col.g + ',' + pt.col.b + ',' + pt.life.toFixed(3) + ')';
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            window.requestAnimationFrame(tick);
+        }
+        window.requestAnimationFrame(tick);
+    }
+
+    syncChatClass();
+})();
+</script>
 
 </body>
 </html>
