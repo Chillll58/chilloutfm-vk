@@ -702,6 +702,93 @@
             .program-countdown-box { text-align: left; }
         }
 
+        .program-tz-note {
+            margin: -6px 0 11px 0;
+            font-size: 12px;
+            line-height: 1.38;
+            color: #94a3b8;
+        }
+        .program-controls-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .cfm-tz-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .cfm-tz-btn {
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+            white-space: nowrap;
+            line-height: 1.15;
+            flex: 0 1 auto;
+        }
+        .cfm-tz-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .cfm-tz-btn.active {
+            background: #22d3ee;
+            color: #04151c;
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+        }
+        .playlist-tz-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: -2px 0 12px 0;
+        }
+        .playlist-tz-note {
+            font-size: 11.5px;
+            color: #94a3b8;
+            line-height: 1.3;
+        }
+        @media (max-width: 600px) {
+            .program-controls-row {
+                gap: 7px;
+            }
+            .cfm-tz-toggle {
+                max-width: 100%;
+                width: fit-content;
+            }
+            .cfm-tz-btn {
+                padding: 5px 10px;
+                font-size: 9.8px;
+                letter-spacing: 0.25px;
+            }
+        }
+        @media (max-width: 380px) {
+            .cfm-tz-toggle {
+                flex-wrap: wrap;
+                border-radius: 14px;
+            }
+            .cfm-tz-btn {
+                font-size: 9.5px;
+                padding: 5px 9px;
+            }
+        }
+
         /* ==================== ПЛЕЙЛИСТ ==================== */
         .list-container { max-width: 820px; margin: 0 auto; padding: 18px; }
         .playlist-glass-card {
@@ -1982,6 +2069,16 @@
                     <div class="program-kicker">
                         <i class="far fa-calendar-alt"></i> СЕТКА ВЕЩАНИЯ · LIVE
                     </div>
+                </div>
+
+                <h4 class="program-main-heading">Программа ChilloutFM</h4>
+                <p class="program-tz-note" id="program-tz-note">Время Сургута (UTC+5 / МСК+2)</p>
+
+                <div class="program-controls-row">
+                    <div class="cfm-tz-toggle" role="group" aria-label="Переключатель часового пояса программы">
+                        <button type="button" class="cfm-tz-btn active" data-tz-mode="surgut">Сургут (UTC+5 / МСК+2)</button>
+                        <button type="button" class="cfm-tz-btn" data-tz-mode="local">Моё время</button>
+                    </div>
                     <div class="program-meta-pills">
                         <span class="program-pill">
                             <span class="program-pill-dot"></span>
@@ -1993,8 +2090,6 @@
                         </span>
                     </div>
                 </div>
-
-                <h4 class="program-main-heading">Программа ChilloutFM</h4>
 
                 <div class="program-now-banner">
                     <div class="program-now-top">
@@ -2032,6 +2127,14 @@
                 <div class="playlist-header-actions">
                     <button type="button" class="archive-link" onclick="sw('chat', null)">Обсудить в чате</button>
                 </div>
+            </div>
+
+            <div class="playlist-tz-row">
+                <div class="cfm-tz-toggle" role="group" aria-label="Переключатель часового пояса истории эфира">
+                    <button type="button" class="cfm-tz-btn active" data-tz-mode="surgut">Сургут (UTC+5 / МСК+2)</button>
+                    <button type="button" class="cfm-tz-btn" data-tz-mode="local">Моё время</button>
+                </div>
+                <span class="playlist-tz-note" id="playlist-tz-note">Время Сургута (UTC+5 / МСК+2)</span>
             </div>
 
             <div class="playlist-search-wrap">
@@ -2474,9 +2577,118 @@ function formatHms(totalSec) {
     return ('0' + hrs).slice(-2) + ':' + ('0' + mins).slice(-2) + ':' + ('0' + secs).slice(-2);
 }
 
+var CFM_TZ_STORAGE_KEY = 'cfm_sched_tz_mode';
+var CFM_SURGUT_OFFSET_MINS = 300;
+
+function getScheduleTzMode() {
+    try {
+        var saved = localStorage.getItem(CFM_TZ_STORAGE_KEY);
+        if (saved === 'local' || saved === 'surgut') return saved;
+    } catch (e) {}
+    return 'surgut';
+}
+
+function getLocalTzOffsetMins() {
+    return -new Date().getTimezoneOffset();
+}
+
+function formatUtcOffsetLabel(offsetMins) {
+    var sign = offsetMins >= 0 ? '+' : '-';
+    var abs = Math.abs(offsetMins);
+    var h = Math.floor(abs / 60);
+    var m = abs % 60;
+    return 'UTC' + sign + h + (m ? (':' + ('0' + m).slice(-2)) : '');
+}
+
+function formatTzDisplayLabel(offsetMins) {
+    var utc = formatUtcOffsetLabel(offsetMins);
+    if (offsetMins === 180) return 'МСК, ' + utc;
+    return utc;
+}
+
+function formatMinsAsHm(totalMins) {
+    var wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+    var h = Math.floor(wrapped / 60);
+    var m = wrapped % 60;
+    return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2);
+}
+
+function formatSlotRangeForMode(slot, mode) {
+    if (mode !== 'local') return slot.rangeLabel;
+    var diffMins = getLocalTzOffsetMins() - CFM_SURGUT_OFFSET_MINS;
+    return formatMinsAsHm(slot.startMin + diffMins) + '–' + formatMinsAsHm(slot.endMin + diffMins);
+}
+
+function convertHistoryTimeForMode(hhmm, mode) {
+    if (!hhmm || mode !== 'local') return hhmm || '';
+    var parts = String(hhmm).match(/^(\d{1,2}):(\d{2})$/);
+    if (!parts) return hhmm;
+    var mins = parseInt(parts[1], 10) * 60 + parseInt(parts[2], 10);
+    var diffMins = getLocalTzOffsetMins() - CFM_SURGUT_OFFSET_MINS;
+    return formatMinsAsHm(mins + diffMins);
+}
+
+function syncTzToggleButtons(mode) {
+    $('.cfm-tz-btn').each(function() {
+        var btnMode = $(this).attr('data-tz-mode');
+        $(this).toggleClass('active', btnMode === mode);
+        $(this).attr('aria-pressed', btnMode === mode ? 'true' : 'false');
+    });
+}
+
+function updateTzNotes(mode) {
+    var localOff = getLocalTzOffsetMins();
+    var localUtc = formatUtcOffsetLabel(localOff);
+    var text = (mode === 'local')
+        ? ('Ваше время (' + (localOff === 180 ? ('МСК / ' + localUtc) : localUtc) + ') · эфир ведётся по Сургуту (UTC+5)')
+        : 'Время Сургута (UTC+5 / МСК+2)';
+    $('#program-tz-note').text(text);
+    $('#playlist-tz-note').text(
+        (mode === 'local')
+            ? ('Ваше время (' + formatTzDisplayLabel(localOff) + ')')
+            : 'Время Сургута (UTC+5 / МСК+2)'
+    );
+}
+
+window.setScheduleTzMode = function(mode) {
+    var safeMode = (mode === 'local') ? 'local' : 'surgut';
+    try {
+        localStorage.setItem(CFM_TZ_STORAGE_KEY, safeMode);
+    } catch (e) {}
+    syncTzToggleButtons(safeMode);
+    updateTzNotes(safeMode);
+    renderProgramSchedule();
+    renderFilteredPlaylist();
+};
+
+$(document).on('click', '.cfm-tz-btn', function() {
+    window.setScheduleTzMode($(this).attr('data-tz-mode'));
+});
+
+window.addEventListener('storage', function(ev) {
+    if (ev && ev.key === CFM_TZ_STORAGE_KEY) {
+        var m = getScheduleTzMode();
+        syncTzToggleButtons(m);
+        updateTzNotes(m);
+        renderProgramSchedule();
+        renderFilteredPlaylist();
+    }
+});
+
 function renderProgramSchedule() {
+    var tzMode = getScheduleTzMode();
+    syncTzToggleButtons(tzMode);
+    updateTzNotes(tzMode);
+
     var t = getUtc5NowParts();
-    var clockStr = ('0' + t.hours).slice(-2) + ':' + ('0' + t.minutes).slice(-2) + ' (UTC+5)';
+    var clockStr;
+    if (tzMode === 'local') {
+        var nowLocal = new Date();
+        var localOff = getLocalTzOffsetMins();
+        clockStr = ('0' + nowLocal.getHours()).slice(-2) + ':' + ('0' + nowLocal.getMinutes()).slice(-2) + ' (' + formatTzDisplayLabel(localOff) + ')';
+    } else {
+        clockStr = ('0' + t.hours).slice(-2) + ':' + ('0' + t.minutes).slice(-2) + ' (UTC+5)';
+    }
     $('#program-clock-utc5').text(clockStr);
 
     var sec = t.totalSecondsOfDay;
@@ -2506,9 +2718,14 @@ function renderProgramSchedule() {
     var progressPct = Math.round((elapsedSec / durationSec) * 1000) / 10;
     var remainingMins = Math.max(1, Math.ceil(remainingSec / 60));
 
+    var currentRangeLabel = formatSlotRangeForMode(currentSlot, tzMode);
+    var tzBadgeText = (tzMode === 'local')
+        ? formatTzDisplayLabel(getLocalTzOffsetMins())
+        : 'UTC+5';
+
     $('#program-next-pill').text('далее «' + nextSlot.title + '» через ' + remainingMins + ' мин');
     $('#program-now-title').html(
-        escapeHtml(currentSlot.title) + ' · <span class="program-now-slot-time">' + escapeHtml(currentSlot.rangeLabel) + ' (UTC+5)</span>'
+        escapeHtml(currentSlot.title) + ' · <span class="program-now-slot-time">' + escapeHtml(currentRangeLabel) + ' (' + escapeHtml(tzBadgeText) + ')</span>'
     );
     $('#program-now-sub').text(currentSlot.subtitle + ' — ' + currentSlot.desc);
     $('#program-countdown').text(formatHms(remainingSec));
@@ -2530,10 +2747,11 @@ function renderProgramSchedule() {
         } else if (isNext) {
             badgeHtml = '<span class="program-tag-next">ДАЛЕЕ</span>';
         }
+        var slotRange = formatSlotRangeForMode(slot, tzMode);
 
         cardsHtml += '<div class="program-slot-card' + (isCurrent ? ' is-current' : '') + '">' +
                         '<div class="program-slot-header">' +
-                            '<span class="program-slot-time" style="color:' + slot.color + ';">' + escapeHtml(slot.rangeLabel) + '</span>' +
+                            '<span class="program-slot-time" style="color:' + slot.color + ';">' + escapeHtml(slotRange) + '</span>' +
                             badgeHtml +
                         '</div>' +
                         '<div class="program-slot-name">' + escapeHtml(slot.title) + '</div>' +
@@ -3759,9 +3977,12 @@ function renderFilteredPlaylist() {
         container.html('<p class="playlist-empty-state">История временно недоступна.</p>');
         return;
     }
+    var tzMode = getScheduleTzMode();
     var filtered = playlistItemsCache.filter(function(item) {
         if (!query) return true;
-        return (item.time + ' ' + item.artist + ' ' + item.title).toLowerCase().indexOf(query) !== -1;
+        var baseTime = item.surgutTime || item.time || '';
+        var displayTime = convertHistoryTimeForMode(baseTime, tzMode);
+        return (displayTime + ' ' + baseTime + ' ' + item.artist + ' ' + item.title).toLowerCase().indexOf(query) !== -1;
     });
     if (filtered.length === 0) {
         container.html('<p class="playlist-empty-state">По запросу «' + escapeHtml($('#playlist-search').val().trim()) + '» ничего не найдено.</p>');
@@ -3770,9 +3991,10 @@ function renderFilteredPlaylist() {
     var html = '';
     filtered.forEach(function(item) {
         var latestBadge = item.isLatest ? '<span class="playlist-latest-badge">Недавно</span>' : '';
+        var displayTime = convertHistoryTimeForMode(item.surgutTime || item.time || '', tzMode);
         html += '<div class="playlist-track-row' + (item.isLatest ? ' is-latest' : '') + '">' +
                     '<div class="playlist-track-main">' +
-                        '<div class="time-col">' + escapeHtml(item.time) + '</div>' +
+                        '<div class="time-col">' + escapeHtml(displayTime) + '</div>' +
                         '<img class="mini-cover" src="' + escapeAttr(item.cover) + '" onerror="this.src=\'' + defImg + '\'" alt="">' +
                         '<div class="info">' +
                             '<div class="info-top-line"><b>' + escapeHtml(item.artist) + '</b>' + latestBadge + '</div>' +
@@ -3888,9 +4110,11 @@ var my_init_updateinfo = function(info) {
             if (Array.isArray(song)) song = {time: song[0], song: song[1], img: song[2]};
             expand_song(song);
             var coverUrl = (song.img && song.img !== "img/no_cover.jpg") ? ("https://myradio24.com/" + song.img) : defImg;
+            var surgutHHMM = (song.time || '').substr(0, 5);
             parsedItems.push({
                 index: idx,
-                time: (song.time || '').substr(0, 5),
+                time: surgutHHMM,
+                surgutTime: surgutHHMM,
                 artist: song.artist || 'ChilloutFM',
                 title: song.songtitle || '',
                 cover: coverUrl,
