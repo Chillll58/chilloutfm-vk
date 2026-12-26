@@ -33,31 +33,13 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix">
+    <meta name="cfm-app-version" content="2026-12-21-prev-track-vk-audit">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
     <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
     <script>
         var vkUser = { name: "", avatar: "https://imgs.su/upload/671/2340987012.png", id: 0 };
-
-        function cfmStopPlaybackOnHide() {
-            try {
-                var a = document.getElementById('stream');
-                if (a) {
-                    a.pause();
-                    a.removeAttribute('src');
-                    a.load();
-                }
-            } catch (e) {}
-            if (typeof window.toggleStreamPlayback === 'function') {
-                try { window.toggleStreamPlayback(false); } catch (e) {}
-            } else if (typeof window.setPlayerPlayingVisual === 'function') {
-                try { window.setPlayerPlayingVisual(false); } catch (e) {}
-            }
-        }
-        window.addEventListener('pagehide', cfmStopPlaybackOnHide);
-
         if (typeof vkBridge !== 'undefined') {
             vkBridge.send('VKWebAppInit').catch(function(e) { console.warn(e); });
             vkBridge.send('VKWebAppUpdateConfig', {
@@ -65,13 +47,6 @@
                 navigation_bar_color: '#0e0e13',
                 status_bar_style: 'light'
             }).catch(function() {});
-            vkBridge.subscribe(function(e) {
-                var detail = e && e.detail ? e.detail : {};
-                var type = detail.type || e.type || '';
-                if (type === 'VKWebAppViewHide') {
-                    cfmStopPlaybackOnHide();
-                }
-            });
             vkBridge.send('VKWebAppGetUserInfo').then(function(data) {
                 if (data && data.first_name) {
                     var savedCustomName = '';
@@ -192,6 +167,25 @@
             border-left: 1px solid rgba(255, 255, 255, 0.16);
             padding-left: 7px;
         }
+
+        .donate-main-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 13px;
+            font-size: 11px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #e8df31, #d4c91f);
+            color: #000 !important;
+            text-decoration: none !important;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(232, 223, 49, 0.22);
+            transition: all 0.2s;
+        }
+        .donate-main-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232, 223, 49, 0.38); }
+        .donate-main-btn i { margin-right: 6px; font-size: 11.5px; }
 
         .station-hero-card {
             background: linear-gradient(160deg, rgba(16, 36, 52, 0.92), rgba(14, 17, 27, 0.95));
@@ -1605,6 +1599,7 @@
     </style>
     <!-- ==================== НОВОГОДНЕЕ ОФОРМЛЕНИЕ (1 ДЕКАБРЯ — 14 ЯНВАРЯ, 15 ЯНВАРЯ 00:00 АВТОВЫКЛЮЧЕНИЕ) ==================== -->
     <style id="cfm-vk-ny-styles">
+        /* Все правила действуют только когда JS добавил класс .cfm-ny-season */
         body.cfm-ny-season #cfm-vk-ny-fw-wash {
             position: fixed;
             inset: 0;
@@ -1650,6 +1645,7 @@
             mix-blend-mode: screen;
         }
 
+        /* Бенгальские огни в нижних углах */
         body.cfm-ny-season .cfm-vk-ny-sparkler {
             position: fixed;
             bottom: 14px;
@@ -1698,6 +1694,7 @@
             100% { transform: rotate(360deg) scale(0.92); }
         }
 
+        /* Во вкладке чата отключаем салюты, отсвет и бенгальские огни, чтобы не мешать чтению и вводу */
         body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-fw-wash,
         body.cfm-ny-season.cfm-vk-in-chat #cfm-vk-ny-fw-canvas,
         body.cfm-ny-season.cfm-vk-in-chat .cfm-vk-ny-sparkler,
@@ -1710,6 +1707,7 @@
             opacity: 0.45 !important;
         }
 
+        /* Крупная переливающаяся гирлянда строго ПОД липкой панелью .tabs */
         body.cfm-ny-season #cfm-vk-ny-garland {
             position: fixed;
             top: calc(44px + env(safe-area-inset-top, 0px));
@@ -1791,6 +1789,7 @@
             }
         }
 
+        /* Пышные еловые ветки с покачивающимися шарами в верхних углах под .tabs */
         body.cfm-ny-season .cfm-vk-ny-corner {
             position: fixed;
             top: calc(44px + env(safe-area-inset-top, 0px));
@@ -1814,6 +1813,7 @@
             50% { transform: scaleX(-1) rotate(1.4deg); }
         }
 
+        /* Компактная плашка-поздравление */
         body.cfm-ny-season #cfm-vk-ny-greeting {
             position: fixed;
             top: calc(64px + env(safe-area-inset-top, 0px));
@@ -1840,6 +1840,7 @@
             display: none;
         }
 
+        /* Живой снегопад (чистый CSS, не скрывается при prefers-reduced-motion) */
         body.cfm-ny-season #cfm-vk-ny-snow {
             position: fixed;
             inset: 0;
@@ -1887,6 +1888,7 @@
             100% { transform: translate3d(var(--cfm-drift, 26px), 106vh, 0) rotate(220deg); opacity: 0; }
         }
 
+        /* Компактная кнопка «Снег вкл / выкл» */
         body.cfm-ny-season #cfm-vk-ny-snow-toggle {
             position: fixed;
             left: 10px;
@@ -1912,6 +1914,7 @@
             color: #94a3b8;
         }
 
+        /* Небольшой отступ сверху у контента под гирлянду/плашку */
         body.cfm-ny-season .immersive-artist-section {
             padding-top: 38px;
         }
@@ -1920,6 +1923,7 @@
             padding-top: 42px;
         }
 
+        /* Нарядные карточки со «снежком» и подсветкой */
         body.cfm-ny-season .station-hero-card,
         body.cfm-ny-season .home-glass-card,
         body.cfm-ny-season .program-schedule-section,
@@ -1934,6 +1938,7 @@
                 0 0 18px rgba(34, 211, 238, 0.14);
         }
 
+        /* Снег на тексте и мягкое тёпло-ледяное свечение заголовков */
         body.cfm-ny-season .station-brand-title,
         body.cfm-ny-season .program-main-heading,
         body.cfm-ny-season .contacts-title,
@@ -1956,7 +1961,7 @@
 </head>
 <body>
 
-<audio id="stream" preload="none" playsinline webkit-playsinline></audio>
+<audio id="stream" preload="auto"></audio>
 <input type="file" id="chat-photo-input" accept="image/*" style="display: none;">
 
 <!-- ВКЛАДКИ -->
@@ -1978,6 +1983,9 @@
                     <span id="home-daypart-label">Эфир 24/7</span>
                     <span class="home-slot-bitrate">128 kbps</span>
                 </div>
+                <a href="https://vk.com/chillou_fm?w=app6471849_-46701989" target="_blank" rel="noopener noreferrer" class="donate-main-btn">
+                    <i class="fas fa-coffee"></i> Админу на кофе
+                </a>
             </div>
 
             <!-- ОСНОВНАЯ КАРТОЧКА CHILLOUT FM + КНОПКА ЗАПУСКА -->
@@ -2224,7 +2232,7 @@
     </div>
 </div>
 
-<!-- Модальное окно пароля администратора -->
+<!-- Модальное окно пароля администратора (вместо prompt/alert) -->
 <div class="custom-modal-backdrop" id="admin-pass-modal">
     <div class="custom-modal-box">
         <div class="custom-modal-title">
@@ -2241,7 +2249,7 @@
     </div>
 </div>
 
-<!-- Модальное окно смены имени в чате -->
+<!-- Модальное окно смены имени в чате (вместо prompt) -->
 <div class="custom-modal-backdrop" id="nickname-modal">
     <div class="custom-modal-box">
         <div class="custom-modal-title">
@@ -2258,7 +2266,7 @@
     </div>
 </div>
 
-<!-- Модальное окно жалобы на сообщение -->
+<!-- Модальное окно жалобы на сообщение (п. 2.5.2 правил ВК) -->
 <div class="custom-modal-backdrop" id="report-modal">
     <div class="custom-modal-box">
         <div class="custom-modal-title">
@@ -2280,7 +2288,7 @@
     </div>
 </div>
 
-<!-- Модальное окно подтверждения действия модератора -->
+<!-- Модальное окно подтверждения действия модератора (вместо confirm) -->
 <div class="custom-modal-backdrop" id="mod-confirm-modal">
     <div class="custom-modal-box">
         <div class="custom-modal-title">
@@ -2295,7 +2303,7 @@
     </div>
 </div>
 
-<!-- Модальное окно для прикрепления трека или плейлиста из музыки ВК -->
+<!-- Модальное окно для прикрепления трека или плейлиста из музыки ВК пользователя -->
 <div class="custom-modal-backdrop" id="vk-music-modal">
     <div class="custom-modal-box">
         <div class="custom-modal-title">
@@ -2336,7 +2344,7 @@
     <img id="photo-view-full" src="" style="max-width: 95%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.9);" alt="Фото">
 </div>
 
-<!-- 4. КОНТАКТЫ -->
+<!-- 4. КОНТАКТЫ (БЕЗ УВОДА НА СТОРОННИЕ МЕССЕНДЖЕРЫ ПО П. 4.1.8) -->
 <div id="contacts" class="content">
     <section class="contacts-section">
         <div class="contacts-ambient-glow"></div>
@@ -2418,7 +2426,7 @@
                 </ul>
             </div>
 
-            <div class="contact-glass-card">
+                        <div class="contact-glass-card">
                 <div class="contact-card-left">
                     <div class="contact-icon-badge"><i class="fas fa-user-shield"></i></div>
                     <div class="contact-meta">
@@ -2459,7 +2467,7 @@ var playbackSeq = 0;
 
 var MAIN_STREAM_URL = "https://listen8.myradio24.com/8795";
 
-// Базовый автофильтр пользовательского контента в чате
+// Базовый автофильтр пользовательского контента в чате (дополняется модерацией и жалобой)
 var BLOCKED_PATTERNS = [
     /https?:\/\/(?!(?:www\.|m\.)?(?:vk\.(?:com|ru)\/|chilloutfm\.ru(?:\/|$)))/i,
     /t\.me\//i,
@@ -2755,7 +2763,7 @@ function renderProgramSchedule() {
     grid.html(cardsHtml);
 }
 
-// --- ПРЯМОЙ ЗАПУСК ОСНОВНОГО ПОТОКА (ИСПРАВЛЕНО ДЛЯ МОБИЛЬНЫХ WEBVIEW) ---
+// --- ПРЯМОЙ ЗАПУСК ОСНОВНОГО ПОТОКА ---
 function setPlayerPlayingVisual(playing) {
     isPlay = playing;
     if (playing) {
@@ -2772,33 +2780,25 @@ function toggleStreamPlayback(forcePlay) {
     playbackSeq++;
 
     if (!shouldPlay) {
-        try {
-            audio.pause();
-            audio.removeAttribute('src');
-            audio.load();
-        } catch (e) {}
+        audio.pause();
+        audio.removeAttribute('src');
         setPlayerPlayingVisual(false);
         return;
     }
 
-    try {
-        audio.removeAttribute('crossorigin');
-        audio.muted = false;
-        audio.volume = volSlider.value / 100;
-        audio.src = MAIN_STREAM_URL;
-        audio.load();
-    } catch (e) {}
+    audio.pause();
+    audio.removeAttribute('crossorigin');
+    audio.muted = false;
+    audio.volume = volSlider.value / 100;
+    audio.src = MAIN_STREAM_URL;
 
     var p = audio.play();
     if (p && typeof p.then === 'function') {
         p.then(function() {
             setPlayerPlayingVisual(true);
         }).catch(function(e) {
-            console.warn("Не удалось запустить поток:", e);
+            console.warn("Не удалось запустить поток:", e && e.message ? e.message : e);
             setPlayerPlayingVisual(false);
-            if (typeof showChatNotice === 'function') {
-                showChatNotice("Ошибка звука: " + (e && e.name ? e.name : "попробуйте ещё раз"));
-            }
         });
     } else {
         setPlayerPlayingVisual(true);
@@ -4179,15 +4179,17 @@ setInterval(renderProgramSchedule, 1000);
     }
     function isNewYearSeason() {
         var d = getSurgutNowDate();
-        var m = d.getUTCMonth() + 1;
+        var m = d.getUTCMonth() + 1; // 1..12
         var day = d.getUTCDate();
         return (m === 12) || (m === 1 && day < 15);
     }
 
+    // Если не сезон (15 января 00:00 — 30 ноября), ничего не добавляем и не запускаем
     if (!isNewYearSeason()) return;
 
     document.body.classList.add('cfm-ny-season');
 
+    // Синхронизация состояния вкладки чата, чтобы не мешать сообщениям и вводу
     function syncChatClass() {
         var chatEl = document.getElementById('chat');
         document.body.classList.toggle('cfm-vk-in-chat', !!(chatEl && chatEl.classList.contains('active')));
@@ -4201,6 +4203,7 @@ setInterval(renderProgramSchedule, 1000);
         };
     }
 
+    // 1. Фоновая подсветка + canvas салютов
     var fwWash = document.createElement('div');
     fwWash.id = 'cfm-vk-ny-fw-wash';
     fwWash.setAttribute('aria-hidden', 'true');
@@ -4211,6 +4214,7 @@ setInterval(renderProgramSchedule, 1000);
     fwCanvas.setAttribute('aria-hidden', 'true');
     document.body.appendChild(fwCanvas);
 
+    // 2. Бенгальские огни
     var spL = document.createElement('div');
     spL.className = 'cfm-vk-ny-sparkler is-left';
     spL.setAttribute('aria-hidden', 'true');
@@ -4220,6 +4224,7 @@ setInterval(renderProgramSchedule, 1000);
     document.body.appendChild(spL);
     document.body.appendChild(spR);
 
+    // 3. Гирлянда под липкой панелью .tabs
     var garland = document.createElement('div');
     garland.id = 'cfm-vk-ny-garland';
     garland.setAttribute('aria-hidden', 'true');
@@ -4236,6 +4241,7 @@ setInterval(renderProgramSchedule, 1000);
     garland.innerHTML = gHtml;
     document.body.appendChild(garland);
 
+    // 4. Еловые ветки с шарами (inline SVG)
     var branchSvg = '<path d="M-6 4C24 10 58 24 96 52" stroke="#0b3b20" stroke-width="4.5" stroke-linecap="round"/>' +
         '<path d="M-4 18C22 34 48 56 72 86" stroke="#0b3b20" stroke-width="4" stroke-linecap="round"/>' +
         '<path d="M6 2C14 16 20 30 22 44M20 6C32 16 42 28 48 40M36 14C50 20 64 28 74 38M56 24C68 28 80 34 90 42" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>' +
@@ -4264,6 +4270,7 @@ setInterval(renderProgramSchedule, 1000);
     document.body.appendChild(cL);
     document.body.appendChild(cR);
 
+    // 5. Плашка-поздравление
     var surgutMonth = getSurgutNowDate().getUTCMonth() + 1;
     var badge = document.createElement('div');
     badge.id = 'cfm-vk-ny-greeting';
@@ -4271,6 +4278,7 @@ setInterval(renderProgramSchedule, 1000);
     badge.innerHTML = '<span style="color:#ffd54f;">✦</span><span>' + (surgutMonth === 12 ? 'С наступающим! 2027' : 'С Новым 2027 годом!') + '</span><span style="color:#ffd54f;">✦</span>';
     document.body.appendChild(badge);
 
+    // 6. Живой снегопад (30 снежинок) + кнопка «Снег вкл / выкл»
     var snow = document.createElement('div');
     snow.id = 'cfm-vk-ny-snow';
     snow.setAttribute('aria-hidden', 'true');
@@ -4317,6 +4325,7 @@ setInterval(renderProgramSchedule, 1000);
         applySnow();
     });
 
+    // 7. Canvas салютов с синхронным цветным мерцанием фона
     if (fwCanvas.getContext) {
         var ctx = fwCanvas.getContext('2d');
         var w = 0, h = 0;
@@ -4406,4 +4415,4 @@ setInterval(renderProgramSchedule, 1000);
 </script>
 
 </body>
-</html>
+</html>  
