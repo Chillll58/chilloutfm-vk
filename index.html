@@ -33,7 +33,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v5">
+    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v6">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -2802,15 +2802,19 @@ function setStatusHint(text) {
 var streamTimeoutTimer = null;
 
 function startStreamWithUrl(url, isFallback) {
+    var seq = playbackSeq;
     setStatusHint(isFallback ? 'РЕЗЕРВНЫЙ ПОТОК...' : 'ПОДКЛЮЧЕНИЕ К ЭФИРУ...');
     try {
         audio.removeAttribute('crossorigin');
         audio.muted = false;
         audio.volume = (volSlider ? volSlider.value : 80) / 100;
-        audio.src = url;
+
         var srcEl = document.getElementById('stream-source');
-        if (srcEl) srcEl.setAttribute('src', url);
-        audio.load();
+        if (audio.src !== url) {
+            audio.src = url;
+            if (srcEl) srcEl.setAttribute('src', url);
+            audio.load();
+        }
     } catch (e) {}
 
     if (streamTimeoutTimer) {
@@ -2819,6 +2823,7 @@ function startStreamWithUrl(url, isFallback) {
     }
 
     streamTimeoutTimer = setTimeout(function() {
+        if (seq !== playbackSeq) return;
         if (!isPlay) {
             if (!isFallback && STREAM_URLS.length > 1) {
                 streamUrlIdx = (streamUrlIdx + 1) % STREAM_URLS.length;
@@ -2832,6 +2837,7 @@ function startStreamWithUrl(url, isFallback) {
     var p = audio.play();
     if (p && typeof p.then === 'function') {
         p.then(function() {
+            if (seq !== playbackSeq) return;
             if (streamTimeoutTimer) {
                 clearTimeout(streamTimeoutTimer);
                 streamTimeoutTimer = null;
@@ -2839,6 +2845,10 @@ function startStreamWithUrl(url, isFallback) {
             setPlayerPlayingVisual(true);
             setStatusHint('В ЭФИРЕ · 128 KBPS');
         }).catch(function(e) {
+            if (seq !== playbackSeq) return;
+            if (e && e.name === 'AbortError') {
+                return;
+            }
             if (streamTimeoutTimer) {
                 clearTimeout(streamTimeoutTimer);
                 streamTimeoutTimer = null;
