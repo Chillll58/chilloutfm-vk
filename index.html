@@ -33,7 +33,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v4">
+    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v5">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -1973,7 +1973,7 @@
 <body>
 
 <audio id="stream" preload="none" playsinline webkit-playsinline>
-    <source id="stream-source" src="https://listen8.myradio24.com/8795" type="audio/mpeg">
+    <source id="stream-source" src="https://myradio24.org/8795" type="audio/mpeg">
 </audio>
 <input type="file" id="chat-photo-input" accept="image/*" style="display: none;">
 
@@ -2475,8 +2475,12 @@ var pendingModAction = null;
 var playlistItemsCache = [];
 var playbackSeq = 0;
 
-var MAIN_STREAM_URL = "https://listen8.myradio24.com/8795";
-var MOBILE_STREAM_URL = "https://listen8.myradio24.com/8795";
+var MAIN_STREAM_URL = "https://myradio24.org/8795";
+var STREAM_URLS = [
+    "https://myradio24.org/8795",
+    "https://listen8.myradio24.com/8795"
+];
+var streamUrlIdx = 0;
 
 function isMobileWebView() {
     return /Android|iPhone|iPad|iPod|VKAndroidApp|VKClient/i.test(navigator.userAgent || '');
@@ -2797,37 +2801,31 @@ function setStatusHint(text) {
 
 var streamTimeoutTimer = null;
 
-function toggleStreamPlayback(forcePlay) {
-    var shouldPlay = (typeof forcePlay === 'boolean') ? forcePlay : !isPlay;
-    playbackSeq++;
+function startStreamWithUrl(url, isFallback) {
+    setStatusHint(isFallback ? 'РЕЗЕРВНЫЙ ПОТОК...' : 'ПОДКЛЮЧЕНИЕ К ЭФИРУ...');
+    try {
+        audio.removeAttribute('crossorigin');
+        audio.muted = false;
+        audio.volume = (volSlider ? volSlider.value : 80) / 100;
+        audio.src = url;
+        var srcEl = document.getElementById('stream-source');
+        if (srcEl) srcEl.setAttribute('src', url);
+        audio.load();
+    } catch (e) {}
+
     if (streamTimeoutTimer) {
         clearTimeout(streamTimeoutTimer);
         streamTimeoutTimer = null;
     }
 
-    if (!shouldPlay) {
-        try {
-            audio.pause();
-        } catch (e) {}
-        setPlayerPlayingVisual(false);
-        setStatusHint('СЕЙЧАС НА КАНАЛЕ');
-        return;
-    }
-
-    setStatusHint('ПОДКЛЮЧЕНИЕ К ЭФИРУ...');
-    try {
-        audio.removeAttribute('crossorigin');
-        audio.muted = false;
-        audio.volume = (volSlider ? volSlider.value : 80) / 100;
-        audio.src = MAIN_STREAM_URL;
-        var srcEl = document.getElementById('stream-source');
-        if (srcEl) srcEl.setAttribute('src', MAIN_STREAM_URL);
-        audio.load();
-    } catch (e) {}
-
     streamTimeoutTimer = setTimeout(function() {
         if (!isPlay) {
-            setStatusHint('ТАЙМАУТ (rs:' + audio.readyState + ' ns:' + audio.networkState + ')');
+            if (!isFallback && STREAM_URLS.length > 1) {
+                streamUrlIdx = (streamUrlIdx + 1) % STREAM_URLS.length;
+                startStreamWithUrl(STREAM_URLS[streamUrlIdx], true);
+            } else {
+                setStatusHint('ТАЙМАУТ (rs:' + audio.readyState + ' ns:' + audio.networkState + ')');
+            }
         }
     }, 6000);
 
@@ -2845,6 +2843,11 @@ function toggleStreamPlayback(forcePlay) {
                 clearTimeout(streamTimeoutTimer);
                 streamTimeoutTimer = null;
             }
+            if (!isFallback && STREAM_URLS.length > 1) {
+                streamUrlIdx = (streamUrlIdx + 1) % STREAM_URLS.length;
+                startStreamWithUrl(STREAM_URLS[streamUrlIdx], true);
+                return;
+            }
             console.warn("Не удалось запустить поток:", e);
             setPlayerPlayingVisual(false);
             setStatusHint('ОШИБКА: ' + (e && e.name ? e.name : 'PLAY_BLOCKED'));
@@ -2853,6 +2856,27 @@ function toggleStreamPlayback(forcePlay) {
         setPlayerPlayingVisual(true);
         setStatusHint('В ЭФИРЕ · 128 KBPS');
     }
+}
+
+function toggleStreamPlayback(forcePlay) {
+    var shouldPlay = (typeof forcePlay === 'boolean') ? forcePlay : !isPlay;
+    playbackSeq++;
+    if (streamTimeoutTimer) {
+        clearTimeout(streamTimeoutTimer);
+        streamTimeoutTimer = null;
+    }
+
+    if (!shouldPlay) {
+        try {
+            audio.pause();
+        } catch (e) {}
+        setPlayerPlayingVisual(false);
+        setStatusHint('СЕЙЧАС НА КАНАЛЕ');
+        return;
+    }
+
+    streamUrlIdx = 0;
+    startStreamWithUrl(STREAM_URLS[0], false);
 }
 
 // --- НАСТРОЙКИ АДМИНИСТРАТОРА И АНТИФЛУДА ---
