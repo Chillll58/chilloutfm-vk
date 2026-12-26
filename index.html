@@ -33,7 +33,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v2">
+    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v3">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -47,6 +47,8 @@
                 if (a) {
                     a.pause();
                     a.removeAttribute('src');
+                    var srcEl = document.getElementById('stream-source');
+                    if (srcEl) srcEl.removeAttribute('src');
                 }
             } catch (e) {}
             if (typeof window.toggleStreamPlayback === 'function') {
@@ -131,6 +133,21 @@
             font-size: 12px;
             transition: 0.2s;
             user-select: none;
+        }
+        @media (max-width: 600px) {
+            .tabs {
+                justify-content: flex-start;
+                padding-left: 10px;
+                padding-right: 92px;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .tabs::-webkit-scrollbar { display: none; }
+            .tab {
+                padding: 4px 10px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
         }
         .tab.active {
             color: #e8df31;
@@ -1955,7 +1972,9 @@
 </head>
 <body>
 
-<audio id="stream" preload="none" playsinline webkit-playsinline></audio>
+<audio id="stream" preload="none" playsinline webkit-playsinline>
+    <source id="stream-source" src="https://listen8.myradio24.com/8795" type="audio/mpeg">
+</audio>
 <input type="file" id="chat-photo-input" accept="image/*" style="display: none;">
 
 <!-- ВКЛАДКИ -->
@@ -2457,6 +2476,11 @@ var playlistItemsCache = [];
 var playbackSeq = 0;
 
 var MAIN_STREAM_URL = "https://listen8.myradio24.com/8795";
+var MOBILE_STREAM_URL = "https://listen8.myradio24.com/8795?type=.mp3";
+
+function isMobileWebView() {
+    return /Android|iPhone|iPad|iPod|VKAndroidApp|VKClient/i.test(navigator.userAgent || '');
+}
 
 // Базовый автофильтр пользовательского контента в чате
 var BLOCKED_PATTERNS = [
@@ -2778,20 +2802,22 @@ function toggleStreamPlayback(forcePlay) {
     if (!shouldPlay) {
         try {
             audio.pause();
-            audio.removeAttribute('src');
         } catch (e) {}
         setPlayerPlayingVisual(false);
         setStatusHint('СЕЙЧАС НА КАНАЛЕ');
         return;
     }
 
+    var targetUrl = isMobileWebView() ? MOBILE_STREAM_URL : MAIN_STREAM_URL;
     setStatusHint('ПОДКЛЮЧЕНИЕ К ЭФИРУ...');
     try {
         audio.removeAttribute('crossorigin');
         audio.muted = false;
         audio.volume = (volSlider ? volSlider.value : 80) / 100;
-        if (!audio.src || audio.src.indexOf(MAIN_STREAM_URL) === -1) {
-            audio.src = MAIN_STREAM_URL;
+        if (!audio.src || audio.src.indexOf('listen8.myradio24.com/8795') === -1) {
+            audio.src = targetUrl;
+            var srcEl = document.getElementById('stream-source');
+            if (srcEl) srcEl.setAttribute('src', targetUrl);
         }
     } catch (e) {}
 
@@ -3974,6 +4000,21 @@ setInterval(function() { if (activeTab === 'chat' && !isSyncing) syncChatState(f
 
 playBtn.addEventListener('click', function() { toggleStreamPlayback(); });
 volSlider.addEventListener('input', function() { audio.volume = this.value / 100; });
+
+audio.addEventListener('playing', function() {
+    setPlayerPlayingVisual(true);
+    setStatusHint('В ЭФИРЕ · 128 KBPS');
+});
+
+audio.addEventListener('error', function() {
+    var code = (audio.error && audio.error.code) ? audio.error.code : 'UNKNOWN';
+    setPlayerPlayingVisual(false);
+    setStatusHint('ОШИБКА ПОТОКА: код ' + code);
+});
+
+audio.addEventListener('stalled', function() {
+    if (isPlay) setStatusHint('БУФЕРИЗАЦИЯ...');
+});
 
 function renderFilteredPlaylist() {
     var query = ($('#playlist-search').val() || '').trim().toLowerCase();
