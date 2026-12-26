@@ -33,7 +33,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v3">
+    <meta name="cfm-app-version" content="2026-12-26-vk-mobile-play-fix-v4">
     <title>ChilloutFM App</title>
 
     <!-- VK Bridge -->
@@ -2476,7 +2476,7 @@ var playlistItemsCache = [];
 var playbackSeq = 0;
 
 var MAIN_STREAM_URL = "https://listen8.myradio24.com/8795";
-var MOBILE_STREAM_URL = "https://listen8.myradio24.com/8795?type=.mp3";
+var MOBILE_STREAM_URL = "https://listen8.myradio24.com/8795";
 
 function isMobileWebView() {
     return /Android|iPhone|iPad|iPod|VKAndroidApp|VKClient/i.test(navigator.userAgent || '');
@@ -2795,9 +2795,15 @@ function setStatusHint(text) {
     if (el) el.textContent = text;
 }
 
+var streamTimeoutTimer = null;
+
 function toggleStreamPlayback(forcePlay) {
     var shouldPlay = (typeof forcePlay === 'boolean') ? forcePlay : !isPlay;
     playbackSeq++;
+    if (streamTimeoutTimer) {
+        clearTimeout(streamTimeoutTimer);
+        streamTimeoutTimer = null;
+    }
 
     if (!shouldPlay) {
         try {
@@ -2808,25 +2814,37 @@ function toggleStreamPlayback(forcePlay) {
         return;
     }
 
-    var targetUrl = isMobileWebView() ? MOBILE_STREAM_URL : MAIN_STREAM_URL;
     setStatusHint('ПОДКЛЮЧЕНИЕ К ЭФИРУ...');
     try {
         audio.removeAttribute('crossorigin');
         audio.muted = false;
         audio.volume = (volSlider ? volSlider.value : 80) / 100;
-        if (!audio.src || audio.src.indexOf('listen8.myradio24.com/8795') === -1) {
-            audio.src = targetUrl;
-            var srcEl = document.getElementById('stream-source');
-            if (srcEl) srcEl.setAttribute('src', targetUrl);
-        }
+        audio.src = MAIN_STREAM_URL;
+        var srcEl = document.getElementById('stream-source');
+        if (srcEl) srcEl.setAttribute('src', MAIN_STREAM_URL);
+        audio.load();
     } catch (e) {}
+
+    streamTimeoutTimer = setTimeout(function() {
+        if (!isPlay) {
+            setStatusHint('ТАЙМАУТ (rs:' + audio.readyState + ' ns:' + audio.networkState + ')');
+        }
+    }, 6000);
 
     var p = audio.play();
     if (p && typeof p.then === 'function') {
         p.then(function() {
+            if (streamTimeoutTimer) {
+                clearTimeout(streamTimeoutTimer);
+                streamTimeoutTimer = null;
+            }
             setPlayerPlayingVisual(true);
             setStatusHint('В ЭФИРЕ · 128 KBPS');
         }).catch(function(e) {
+            if (streamTimeoutTimer) {
+                clearTimeout(streamTimeoutTimer);
+                streamTimeoutTimer = null;
+            }
             console.warn("Не удалось запустить поток:", e);
             setPlayerPlayingVisual(false);
             setStatusHint('ОШИБКА: ' + (e && e.name ? e.name : 'PLAY_BLOCKED'));
@@ -4002,11 +4020,13 @@ playBtn.addEventListener('click', function() { toggleStreamPlayback(); });
 volSlider.addEventListener('input', function() { audio.volume = this.value / 100; });
 
 audio.addEventListener('playing', function() {
+    if (streamTimeoutTimer) { clearTimeout(streamTimeoutTimer); streamTimeoutTimer = null; }
     setPlayerPlayingVisual(true);
     setStatusHint('В ЭФИРЕ · 128 KBPS');
 });
 
 audio.addEventListener('error', function() {
+    if (streamTimeoutTimer) { clearTimeout(streamTimeoutTimer); streamTimeoutTimer = null; }
     var code = (audio.error && audio.error.code) ? audio.error.code : 'UNKNOWN';
     setPlayerPlayingVisual(false);
     setStatusHint('ОШИБКА ПОТОКА: код ' + code);
